@@ -1,0 +1,10 @@
+/* =====================================================================
+   ChillFy theme — Spotify
+   The original look: Spotify's own layout, colors and green accent.
+   Nothing here restyles the app; ChillFy's features (downloads, no ads)
+   keep working underneath.
+   ===================================================================== */
+:root{
+  --cf-accent:#1ed760;
+  --cf-accent-ink:#000;
+}

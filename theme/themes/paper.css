@@ -1,0 +1,238 @@
+/* =====================================================================
+   ChillFy theme — Paper
+   Light and editorial: warm paper, ink-dark masthead across the top,
+   columns divided by hairline rules, a centered reading column, serif
+   headlines, one burnt-orange accent. Calm, flat, no glow.
+   ===================================================================== */
+
+:root{
+  --p-paper:#fbf9f4;
+  --p-paper-2:#f3efe7;
+  --p-ink:#1d1b18;
+  --p-sub:#6c665c;
+  --p-rule:#e1d9cb;
+  --p-accent:#d9480f;
+  --p-serif:"Sitka Display", "Sitka Heading", Georgia, "Times New Roman", serif;
+  --p-sans:"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --p-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --cf-accent:var(--p-accent);
+  --cf-accent-ink:#fff;
+}
+
+/* ---------- light tokens ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:var(--p-paper) !important;
+  --background-highlight:#f1ece2 !important;
+  --background-press:#e7e0d3 !important;
+  --background-elevated-base:#ffffff !important;
+  --background-elevated-highlight:#f5f1ea !important;
+  --background-elevated-press:#ece6dc !important;
+  --background-tinted-base:rgba(29,27,24,.06) !important;
+  --background-tinted-highlight:rgba(29,27,24,.10) !important;
+  --background-tinted-press:rgba(29,27,24,.14) !important;
+  --text-base:var(--p-ink) !important;
+  --text-subdued:var(--p-sub) !important;
+  --text-bright-accent:var(--p-accent) !important;
+  --text-positive:#2f7d4f !important;
+  --text-negative:#c0392b !important;
+  --essential-base:var(--p-ink) !important;
+  --essential-subdued:#a39c90 !important;
+  --essential-bright-accent:var(--p-accent) !important;
+  --essential-positive:#2f7d4f !important;
+  --decorative-base:var(--p-ink) !important;
+  --decorative-subdued:var(--p-rule) !important;
+  --encore-body-font-stack:var(--p-sans), var(--fallback-fonts) !important;
+  --encore-title-font-stack:var(--p-serif), var(--fallback-fonts) !important;
+  --encore-variable-font-stack:var(--p-serif), var(--fallback-fonts) !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--p-accent) !important;
+  --background-highlight:#e8591e !important;
+  --background-press:#b83c0b !important;
+  --text-base:#fff !important;
+  --essential-base:#fff !important;
+}
+/* white buttons become ink buttons on paper */
+.encore-dark-theme .encore-inverted-light-set{
+  --background-base:var(--p-ink) !important;
+  --background-highlight:#35322d !important;
+  --background-press:#000 !important;
+  --text-base:var(--p-paper) !important;
+  --text-subdued:#cfc8bb !important;
+  --essential-base:var(--p-paper) !important;
+}
+
+/* ---------- layout: flush columns with hairline rules ---------- */
+html, body{ background:var(--p-paper) !important; }
+[data-testid="root"] > div:has(> #global-nav-bar){
+  --panel-gap:1px;
+  padding:0 !important;
+  background:var(--p-rule) !important;
+}
+/* ink masthead (keeps the window buttons legible) */
+#global-nav-bar{
+  background:var(--p-ink) !important;
+  padding-top:6px !important; padding-bottom:6px !important;
+  --text-base:#f6f2ea; --text-subdued:#c9c1b3;
+  --essential-base:#f6f2ea; --essential-subdued:#8f887c;
+  --background-tinted-base:rgba(255,255,255,.10); --background-tinted-highlight:rgba(255,255,255,.16);
+  --background-elevated-base:#2c2924; --background-elevated-highlight:#38342e;
+  --background-highlight:#2c2924; --background-base:var(--p-ink);
+}
+#global-nav-bar form[role="search"] input{
+  background:#2c2924 !important;
+  color:#f6f2ea !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important;
+  border-radius:4px !important;
+}
+#global-nav-bar form[role="search"] input:focus{ box-shadow:inset 0 0 0 1px var(--p-accent), 0 0 0 3px rgba(217,72,15,.35) !important; }
+[data-testid="home-button"]{ border-radius:4px !important; background:#2c2924 !important; }
+
+#Desktop_LeftSidebar_Id,
+#Desktop_LeftSidebar_Id > nav,
+#Desktop_LeftSidebar_Id .YourLibraryX,
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; border-radius:0 !important; }
+#Desktop_LeftSidebar_Id > nav > div,
+div:has(> .LayoutResizer__inline-start) > div:first-child{ background:var(--p-grain), var(--p-paper-2) !important; border-radius:0 !important; }
+#Desktop_LeftSidebar_Id{ background:var(--p-paper-2) !important; }
+#main-view{ background:var(--p-grain), var(--p-paper) !important; border-radius:0 !important; }
+
+/* a centered reading column */
+.main-view-container__scroll-node-child{ max-width:1180px; margin-inline:auto !important; }
+
+/* ---------- the player: a quiet strip with a full-width reading line ---------- */
+div:has(> [data-testid="now-playing-bar"]){ background:#fff !important; }
+[data-testid="now-playing-bar"]{ background:#fff !important; position:relative; }
+[data-testid="player-controls"] > div:last-child{
+  position:absolute; left:0; right:0; top:-6px; height:12px; z-index:2;
+  width:auto !important; max-width:none !important;
+}
+[data-testid="player-controls"] > div:last-child [data-testid="playback-position"],
+[data-testid="player-controls"] > div:last-child [data-testid="playback-duration"]{ display:none !important; }
+[data-testid="player-controls"] > div:last-child > div:has([data-testid="playback-progressbar"]){ flex:1 1 auto !important; max-width:none !important; }
+[data-testid="progress-bar"]{
+  --fg-color:var(--p-accent) !important;
+  --bg-color:var(--p-rule) !important;
+  --is-active-fg-color:var(--p-accent) !important;
+}
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{ box-shadow:0 0 0 1px var(--p-rule); }
+[data-testid="control-button-playpause"]{ background:transparent !important; }
+
+/* ---------- editorial type ---------- */
+[data-testid="entity-header"] > div:first-child{ background:none !important; }
+#main-view section div:empty[style*="--background-base"],
+#main-view main > div > div[style^="background-color"]{ display:none !important; }
+/* the header meta line gets a pastel --text-subdued from the cover: keep it ink-grey */
+#main-view [data-testid="entity-header"]:has(img) [style*="--text-subdued"]{ --text-subdued:var(--p-sub) !important; }
+[data-testid="entity-header"]{ box-shadow:inset 0 -1px 0 var(--p-rule); }
+/* carousel edge fades are painted in Spotify's #121212 */
+div:has(> [data-testid="carousel-scroller"])::before{ background-image:linear-gradient(90deg, var(--p-paper), transparent) !important; }
+div:has(> [data-testid="carousel-scroller"])::after{ background-image:linear-gradient(-90deg, var(--p-paper), transparent) !important; }
+[data-testid="entity-header"] h1,
+[data-testid="entity-header"] h1 *{
+  font-family:var(--p-serif) !important;
+  font-weight:700 !important;
+  letter-spacing:-.025em !important;
+  color:var(--p-ink) !important;
+}
+/* text that sits on a photo or a colored card keeps the dark-UI colors */
+#main [style*="background-image"][style*="url("],
+#main-view [style*="--background-color"],
+#main-view [style^="background-color"]:not(main > div > div),
+[data-testid="artist-page"] [data-testid="entity-header"]:not(:has(img)){
+  --text-base:#fff !important;
+  --text-subdued:rgba(255,255,255,.78) !important;
+  --essential-base:#fff !important;
+  --essential-subdued:rgba(255,255,255,.6) !important;
+  color:#fff;
+}
+[data-testid="artist-page"] [data-testid="entity-header"]:not(:has(img)) h1,
+[data-testid="artist-page"] [data-testid="entity-header"]:not(:has(img)) h1 *{ color:#fff !important; text-shadow:0 2px 24px rgba(0,0,0,.35); }
+[data-testid="artist-page"] [data-testid="entity-header"]:not(:has(img)){ box-shadow:none; }
+[data-testid="entity-header"] img{ border-radius:2px !important; box-shadow:0 1px 2px rgba(0,0,0,.12), 0 10px 28px rgba(60,40,10,.18) !important; }
+h2{ font-family:var(--p-serif) !important; font-weight:700 !important; letter-spacing:-.01em !important; }
+header[data-testid="topbar"] > div:first-child,
+#main-view main [style*="--background-base"][style*="opacity"]{
+  background-color:rgba(251,249,244,.94) !important;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-radius:0 !important;
+  box-shadow:inset 0 -1px 0 var(--p-rule);
+}
+
+/* Now Playing: the video fades into the page so the title sits on paper */
+#Desktop_PanelContainer_Id [data-canvas-surface]{
+  -webkit-mask-image:linear-gradient(180deg, #000 28%, transparent 60%);
+  mask-image:linear-gradient(180deg, #000 28%, transparent 60%);
+}
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(1){ background-image:linear-gradient(rgba(243,239,231,.92), transparent 22%) !important; }
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(2),
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(3){ background-image:none !important; }
+
+#main-view [role="grid"] > div[role="presentation"]:first-child{
+  --background-highlight:var(--p-paper) !important;
+  box-shadow:0 1px 0 var(--p-rule);
+}
+[data-testid="tracklist-row"]{ border-radius:2px; box-shadow:0 1px 0 rgba(225,217,203,.6); }
+[data-testid="tracklist-row"]:hover{ background:#f3eee5 !important; }
+[data-testid="tracklist-row"][aria-selected="true"]{ background:rgba(217,72,15,.10) !important; }
+[data-testid="tracklist-row"] img{ border-radius:2px !important; }
+
+[data-encore-id="card"]{ background:transparent !important; border-radius:4px !important; }
+[data-encore-id="card"]:hover{ background:#f1ebe1 !important; }
+[data-encore-id="card"] img, [data-testid="card-image"] img{ border-radius:2px !important; }
+[data-testid="card-image"]{ box-shadow:0 1px 2px rgba(0,0,0,.10), 0 6px 16px rgba(60,40,10,.12); }
+[data-encore-id="chip"] span{ border-radius:4px !important; }
+[role="grid"][aria-label="Your Library"] [role="row"] > div{ border-radius:4px; }
+
+[data-tippy-root] > *,
+[role="menu"],
+[role="dialog"]{
+  background:#fff !important;
+  border:1px solid var(--p-rule) !important;
+  border-radius:6px !important;
+  box-shadow:0 1px 2px rgba(0,0,0,.06), 0 18px 44px rgba(60,40,10,.16) !important;
+}
+::selection{ background:rgba(217,72,15,.22); color:var(--p-ink); }
+.os-scrollbar-handle{ background:rgba(29,27,24,.22) !important; border-radius:999px !important; }
+.os-scrollbar-handle:hover{ background:rgba(29,27,24,.4) !important; }
+
+/* ---------- the expanded Now Playing view: a page, with the cover pinned like a print ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){ background:var(--p-grain), linear-gradient(180deg, var(--p-paper), var(--p-paper-2)) !important; }
+[style*="--header-buttons-hover-bg"],
+[style*="--cinema-mode-bg-color-from"]{
+  --header-text-color:var(--p-ink) !important;
+  --text-warning:var(--p-ink) !important; --text-announcement:var(--p-ink) !important;
+  --essential-negative:#c0392b !important; --essential-warning:var(--p-ink) !important; --essential-announcement:var(--p-ink) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:transparent !important;
+  --lyrics-color-active:var(--p-ink) !important;
+  --lyrics-color-passed:#4a463f !important;
+  --lyrics-color-inactive:var(--p-sub) !important;
+  --lyrics-color-messaging:var(--p-sub) !important;
+  font-family:var(--p-serif), var(--fallback-fonts);
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:2px !important;
+  box-shadow:0 0 0 10px #fff, 0 0 0 11px var(--p-rule), 0 28px 52px -18px rgba(60,40,10,.38) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:2px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:var(--p-ink) !important; }
+/* the Lyrics preview card in the Now Playing panel: a white card in ink, like its neighbors */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:#fff !important;
+  --lyrics-color-active:var(--p-ink) !important;
+  --lyrics-color-passed:#4a463f !important;
+  --lyrics-color-inactive:var(--p-sub) !important;
+  box-shadow:inset 0 0 0 1px var(--p-rule);
+}
+
+/* window buttons (lofi.js swaps Spotify's for these), on the ink masthead */
+#cf-winctl{ --cf-winctl-fg:#f6f2ea; --cf-winctl-hover:rgba(255,255,255,.10); --cf-winctl-press:rgba(255,255,255,.06); }

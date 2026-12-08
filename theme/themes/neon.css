@@ -1,0 +1,308 @@
+/* =====================================================================
+   ChillFy theme — Neon
+   Synthwave night: a striped sun sinking into a moving perspective grid,
+   neon-tube panel edges, chrome headlines. The player rides at the top
+   as a full-width cockpit strip.
+   ===================================================================== */
+
+:root{
+  --n-pink:#ff2bd6;
+  --n-cyan:#00f0ff;
+  --n-sun-1:#ffe066;
+  --n-sun-2:#ff8a3c;
+  --n-night:#0b0014;
+  --n-panel:rgba(22,3,40,.78);
+  --n-text:#fbeaff;
+  --n-sub:#c39ad9;
+  --n-font:"Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --cf-accent:var(--n-pink);
+  --cf-accent-ink:#14001f;
+}
+
+/* ---------- tokens ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:transparent !important;
+  --background-highlight:rgba(255,43,214,.10) !important;
+  --background-press:rgba(255,43,214,.18) !important;
+  --background-elevated-base:#1d0533 !important;
+  --background-elevated-highlight:#2b0a49 !important;
+  --background-elevated-press:#160228 !important;
+  --background-tinted-base:rgba(0,240,255,.08) !important;
+  --background-tinted-highlight:rgba(0,240,255,.14) !important;
+  --background-tinted-press:rgba(0,240,255,.20) !important;
+  --text-base:var(--n-text) !important;
+  --text-subdued:var(--n-sub) !important;
+  --text-bright-accent:var(--n-cyan) !important;
+  --essential-base:var(--n-text) !important;
+  --essential-subdued:#7a5a96 !important;
+  --essential-bright-accent:var(--n-pink) !important;
+  --decorative-base:var(--n-text) !important;
+  --decorative-subdued:rgba(255,43,214,.22) !important;
+  --encore-title-font-stack:var(--n-font), var(--fallback-fonts) !important;
+  --encore-variable-font-stack:var(--n-font), var(--fallback-fonts) !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--n-pink) !important;
+  --background-highlight:#ff5ae0 !important;
+  --background-press:#d916b4 !important;
+  --text-base:#14001f !important;
+  --essential-base:#14001f !important;
+}
+
+/* ---------- the scene: sky, sun, grid ---------- */
+html{
+  background:
+    radial-gradient(1.6px 1.6px at 8% 10%, #fff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 21% 26%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1.4px 1.4px at 34% 7%, #fff, transparent 60%),
+    radial-gradient(1.1px 1.1px at 47% 19%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.6px 1.6px at 63% 9%, #fff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 76% 23%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1.5px 1.5px at 91% 13%, #fff, transparent 60%),
+    radial-gradient(1.1px 1.1px at 56% 33%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(70vmin 40vmin at 50% 66%, rgba(255,60,160,.55), transparent 70%),
+    linear-gradient(180deg, #090012 0%, #1a0230 38%, #4a0a5e 58%, #ff3d8b 66%, #1a0230 66.2%, #0b0014 100%) !important;
+}
+body{ background:transparent !important; }
+html::before{                                   /* the sun */
+  content:""; position:fixed; z-index:-1; pointer-events:none;
+  left:50%; top:calc(66vh - 34vmin); width:40vmin; height:40vmin; margin-left:-20vmin;
+  border-radius:50%;
+  background:linear-gradient(180deg, var(--n-sun-1) 0%, var(--n-sun-2) 38%, var(--n-pink) 78%, #a400ff 100%);
+  -webkit-mask:linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 67%, #000 67% 74%, transparent 74% 80%, #000 80% 86%, transparent 86% 92%, #000 92%);
+  mask:linear-gradient(180deg, #000 0 50%, transparent 50% 54%, #000 54% 62%, transparent 62% 67%, #000 67% 74%, transparent 74% 80%, #000 80% 86%, transparent 86% 92%, #000 92%);
+  animation:n-sun 9s ease-in-out infinite alternate;
+}
+@keyframes n-sun{ to{ transform:translateY(1.5vmin) scale(1.02); } }
+body::before{                                   /* the grid floor, rolling toward you */
+  content:""; position:fixed; z-index:-1; pointer-events:none;
+  left:-60vw; width:220vw; top:66vh; height:90vh;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,43,214,.75) 0 2px, transparent 2px 7vw),
+    repeating-linear-gradient(0deg, rgba(0,240,255,.6) 0 2px, transparent 2px 7vw),
+    linear-gradient(180deg, #1a0230, #0b0014 60%);
+  transform-origin:50% 0;
+  transform:perspective(30vh) rotateX(62deg) translateY(0);
+  animation:n-floor 1.4s linear infinite;
+}
+@keyframes n-floor{ to{ transform:perspective(30vh) rotateX(62deg) translateY(7vw); } }
+body::after{                                    /* haze over the horizon */
+  content:""; position:fixed; z-index:-1; pointer-events:none;
+  left:0; right:0; top:calc(66vh - 2px); height:26vh;
+  background:linear-gradient(180deg, rgba(255,61,139,.95) 0, rgba(255,43,214,.45) 2px, rgba(26,2,48,.85) 14%, transparent 100%);
+}
+
+/* ---------- layout: the player rides on top ---------- */
+[data-testid="root"] > div:has(> #global-nav-bar){
+  --panel-gap:10px;
+  grid-template:
+    "top-banner top-banner top-banner" auto
+    "global-nav global-nav global-nav" auto
+    "now-playing-bar now-playing-bar now-playing-bar" auto
+    "left-sidebar main-view right-sidebar" 1fr
+    / auto 1fr auto !important;
+  background:transparent !important;
+}
+[data-testid="root"] > div:has(> #global-nav-bar) > div:has(#floating-ui-popover-layer){ grid-area:1 / 1 / -1 / -1 !important; }
+#lyrics-cinema{ grid-area:main-view / main-view / main-view / right-sidebar !important; }
+
+#global-nav-bar,
+#Desktop_LeftSidebar_Id,
+#Desktop_LeftSidebar_Id > nav,
+div:has(> [data-testid="now-playing-bar"]){ background:transparent !important; }
+
+#Desktop_LeftSidebar_Id > nav > div,
+div:has(> .LayoutResizer__inline-start) > div:first-child{
+  background:linear-gradient(180deg, rgba(30,4,52,.82), rgba(14,0,26,.86)) !important;
+  border:1px solid rgba(255,43,214,.6);
+  border-radius:6px !important;
+  box-shadow:0 0 16px rgba(255,43,214,.35), inset 0 0 26px rgba(255,43,214,.10);
+}
+#main-view{
+  background:linear-gradient(180deg, rgba(24,3,44,.80), rgba(12,0,24,.86)) !important;
+  border:1px solid rgba(0,240,255,.55);
+  border-radius:6px !important;
+  box-shadow:0 0 16px rgba(0,240,255,.30), inset 0 0 26px rgba(0,240,255,.07);
+}
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; border-radius:5px !important; }
+#Desktop_PanelContainer_Id div:has(> div > div > video){
+  -webkit-mask-image:linear-gradient(180deg, #000 50%, transparent 92%);
+  mask-image:linear-gradient(180deg, #000 50%, transparent 92%);
+}
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(2){ background-image:none !important; }
+
+/* ---------- the cockpit strip ---------- */
+[data-testid="now-playing-bar"]{
+  background:linear-gradient(180deg, rgba(36,6,62,.88), rgba(14,0,28,.92)) !important;
+  border:1px solid rgba(0,240,255,.55);
+  border-radius:6px !important;
+  box-shadow:0 0 18px rgba(0,240,255,.32), inset 0 0 24px rgba(0,240,255,.08), inset 0 -2px 0 rgba(255,43,214,.55);
+  padding:0 14px 0 8px !important;
+}
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{
+  box-shadow:0 0 0 1px var(--n-pink), 0 0 14px rgba(255,43,214,.7);
+  border-radius:4px !important;
+}
+[data-testid^="now-playing-widget"] [data-testid="context-item-link"]{
+  text-shadow:0 0 8px rgba(0,240,255,.8);
+}
+[data-testid="control-button-playpause"]{ background:transparent !important; }
+[data-testid="control-button-playpause"] > span,
+[data-testid="play-button"] > span{
+  --text-base:#14001f;
+  background:var(--n-pink) !important;
+  color:#14001f !important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25) inset, 0 0 14px var(--n-pink), 0 0 32px rgba(255,43,214,.6) !important;
+}
+html.chill-playing [data-testid="control-button-playpause"] > span{ animation:n-pulse 1.8s ease-in-out infinite; }
+@keyframes n-pulse{ 50%{ box-shadow:0 0 0 2px rgba(255,255,255,.25) inset, 0 0 22px var(--n-pink), 0 0 50px rgba(255,43,214,.75); } }
+[data-testid="progress-bar"]{
+  --fg-color:var(--n-cyan) !important;
+  --bg-color:rgba(255,255,255,.14) !important;
+  --is-active-fg-color:var(--n-pink) !important;
+  filter:drop-shadow(0 0 4px rgba(0,240,255,.85));
+}
+
+/* ---------- type ---------- */
+[data-testid="entity-header"] h1,
+[data-testid="entity-header"] h1 *{
+  font-family:var(--n-font) !important;
+  font-weight:700 !important;
+  font-style:italic;
+  text-transform:uppercase;
+  letter-spacing:.01em !important;
+}
+[data-testid="entity-header"] h1{
+  background:linear-gradient(180deg, #ffffff 0%, #ffd6f8 42%, #ff2bd6 56%, #7b2bff 78%, #00f0ff 100%);
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent !important;
+  filter:drop-shadow(0 0 14px rgba(255,43,214,.55));
+  animation:n-flicker 7s infinite;
+}
+@keyframes n-flicker{ 0%,92%,100%{ opacity:1; } 93%{ opacity:.55; } 94%{ opacity:1; } 96%{ opacity:.7; } 97%{ opacity:1; } }
+h2{
+  font-family:var(--n-font) !important;
+  text-transform:uppercase;
+  letter-spacing:.06em !important;
+  text-shadow:0 0 6px rgba(255,43,214,.9), 0 0 18px rgba(255,43,214,.5);
+}
+
+/* ---------- surfaces ---------- */
+header[data-testid="topbar"] > div:first-child{
+  background-color:color-mix(in srgb, var(--background-base) 25%, rgba(18,2,34,.9)) !important;
+  box-shadow:inset 0 -1px 0 rgba(255,43,214,.55);
+}
+#main-view main > div > div[style^="background-color"]{
+  background-color:transparent !important;
+  background-image:linear-gradient(180deg, rgba(255,43,214,.20), transparent) !important;
+}
+div:has(> [data-testid="carousel-scroller"])::before,
+div:has(> [data-testid="carousel-scroller"])::after{ display:none !important; }
+#main-view main [style*="--background-base"][style*="opacity"]{
+  background-color:rgba(18,2,34,.96) !important;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);   /* glowing headings scroll under it */
+  box-shadow:inset 0 -1px 0 rgba(255,43,214,.45);
+}
+[data-testid="entity-header"] > div:first-child{
+  background-color:color-mix(in srgb, var(--background-base) 30%, transparent) !important;
+  background-image:linear-gradient(180deg, rgba(255,43,214,.16), transparent 80%) !important;
+}
+#main-view [role="grid"] > div[role="presentation"]:first-child{
+  --background-highlight:#14011f !important;
+  box-shadow:0 1px 0 rgba(255,43,214,.45);
+}
+[data-encore-id="card"]{
+  background:rgba(255,255,255,.025) !important;
+  border:1px solid rgba(0,240,255,.16);
+  border-radius:6px !important;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease !important;
+}
+[data-encore-id="card"]:hover{
+  background:rgba(0,240,255,.06) !important;
+  border-color:rgba(0,240,255,.8);
+  box-shadow:0 0 18px rgba(0,240,255,.35), inset 0 0 18px rgba(0,240,255,.08);
+  transform:translateY(-3px);
+}
+[data-encore-id="card"] img, [data-testid="card-image"] img{ border-radius:4px !important; }
+[data-testid="tracklist-row"]{ border-radius:4px; }
+[data-testid="tracklist-row"]:hover{ background:rgba(255,43,214,.10) !important; box-shadow:inset 2px 0 0 var(--n-pink); }
+[data-testid="tracklist-row"][aria-selected="true"]{ background:rgba(0,240,255,.14) !important; box-shadow:inset 2px 0 0 var(--n-cyan); }
+[role="grid"][aria-label="Your Library"] [role="row"]:hover > div{ box-shadow:inset 2px 0 0 var(--n-pink); }
+
+#global-nav-bar form[role="search"] input{
+  background:rgba(18,2,34,.75) !important;
+  box-shadow:inset 0 0 0 1px rgba(0,240,255,.5), 0 0 14px rgba(0,240,255,.25) !important;
+  border-radius:6px !important;
+}
+#global-nav-bar form[role="search"] input:focus{ box-shadow:inset 0 0 0 1.5px var(--n-pink), 0 0 18px rgba(255,43,214,.5) !important; }
+[data-testid="home-button"]{
+  border-radius:6px !important;
+  background:rgba(18,2,34,.75) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,43,214,.55), 0 0 12px rgba(255,43,214,.3) !important;
+}
+
+[data-tippy-root] > *,
+[role="menu"],
+[role="dialog"]{
+  background:rgba(22,3,40,.96) !important;
+  border:1px solid rgba(255,43,214,.55) !important;
+  border-radius:6px !important;
+  box-shadow:0 0 22px rgba(255,43,214,.35), 0 20px 50px rgba(0,0,0,.6) !important;
+}
+::selection{ background:rgba(255,43,214,.45); color:#fff; }
+.os-scrollbar-handle{ background:rgba(255,43,214,.45) !important; border-radius:2px !important; box-shadow:0 0 8px rgba(255,43,214,.6); }
+#spotdev-tag{ color:var(--n-cyan) !important; text-shadow:0 0 6px rgba(0,240,255,.8); }
+
+/* ---------- the expanded Now Playing view: the sun and the grid behind the cover ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){
+  background:linear-gradient(180deg, rgba(24,3,44,.34), rgba(12,0,24,.58)) !important;
+  border:1px solid rgba(0,240,255,.55); border-radius:6px !important;
+  box-shadow:0 0 16px rgba(0,240,255,.30), inset 0 0 26px rgba(0,240,255,.07);
+}
+[style*="--header-buttons-hover-bg"]{ --header-text-color:var(--n-text) !important; }
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:rgba(12,0,24,.55) !important;   /* dims the sun behind the words */
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:var(--n-cyan) !important;
+  --lyrics-color-inactive:var(--n-sub) !important;
+  --lyrics-color-messaging:var(--n-sub) !important;
+  font-family:var(--n-font), var(--fallback-fonts);
+  text-shadow:0 0 6px rgba(255,43,214,.55), 0 0 22px rgba(255,43,214,.35);
+}
+/* neon tubes around the cover and the Canvas */
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:8px !important;
+  box-shadow:0 0 0 2px var(--n-pink), 0 0 22px rgba(255,43,214,.75), 0 0 80px rgba(0,240,255,.22) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:8px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:var(--n-night) !important; }
+/* the Lyrics preview card in the Now Playing panel: a lit sign */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:#1d0533 !important;
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:var(--n-cyan) !important;
+  --lyrics-color-inactive:var(--n-sub) !important;
+  background-image:linear-gradient(180deg, rgba(255,43,214,.16), transparent 72%) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,43,214,.6), 0 0 18px rgba(255,43,214,.28);
+}
+[data-testid="lyrics-npv-section"] [data-testid="lyrics-line"]{ text-shadow:0 0 6px rgba(255,43,214,.5), 0 0 18px rgba(255,43,214,.25); }
+
+/* ---------- calm ---------- */
+html.cf-calm::before, html.cf-calm body::before,
+html.cf-calm [data-testid="entity-header"] h1,
+html.cf-calm [data-testid="control-button-playpause"] > span{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){
+  html::before, body::before, [data-testid="entity-header"] h1,
+  [data-testid="control-button-playpause"] > span{ animation:none !important; }
+}
+
+/* window buttons (lofi.js swaps Spotify's for these) */
+#cf-winctl{ --cf-winctl-fg:#ffd9f7; --cf-winctl-hover:rgba(255,43,214,.20); --cf-winctl-press:rgba(255,43,214,.12); }
+#cf-winctl button:not(.cf-wc-close):hover{ color:#fff; filter:drop-shadow(0 0 6px rgba(255,43,214,.9)); }

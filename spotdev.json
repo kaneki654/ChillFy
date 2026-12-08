@@ -1,0 +1,15 @@
+{
+  "brand": "ChillFy",
+  "version": "1.0.0",
+  "accent": "#B3A6FF",
+  "accent_alt": "#FF8A5B",
+  "palette": [
+    "#B3A6FF",
+    "#FF8A5B",
+    "#5ED3C2",
+    "#F4A9C7",
+    "#6AA6FF"
+  ],
+  "port": 9797,
+  "devtools": 9334
+}

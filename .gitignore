@@ -1,0 +1,26 @@
+# Personal data - never commit
+Downloads/
+database/
+downloader/.incoming/
+SpotifySetup.exe
+
+# Dependencies (npm install recreates them)
+node_modules/
+
+# Build output - publish dist\ChillFy.exe and dist\manifest.json as GitHub release assets instead
+build/
+dist/
+*.old
+*.download
+
+# Logs and scratch output
+__pycache__/
+*.log
+*.log.1
+disk_out.txt
+run_done.txt
+build_out.txt
+
+# Screenshots
+cap_*.png
+theme/*.png

@@ -1,0 +1,320 @@
+/* =====================================================================
+   ChillFy theme — Apple Music style
+   Desktop-music-app layout: a full-height translucent sidebar, the player
+   as a toolbar across the top of the content with an "LCD" display in the
+   middle, flat neutral greys, SF-style type, red accents, zebra track lists.
+   (Inspired by the look of Apple's Music app; not affiliated.)
+   ===================================================================== */
+
+:root{
+  --am-accent:#fa2d48;
+  --am-accent-hi:#fb4c63;
+  --am-bg:#1f1f1f;
+  --am-chrome:#1b1b1d;
+  --am-bar:#262628;
+  --am-lcd:#323234;
+  --am-side:rgba(42,42,44,.80);
+  --am-sep:rgba(255,255,255,.09);
+  --am-text:rgba(255,255,255,.92);
+  --am-sub:rgba(235,235,245,.60);
+  --am-font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --am-font-display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --cf-accent:var(--am-accent);
+  --cf-accent-ink:#fff;
+}
+
+/* ---------- tokens ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:var(--am-bg) !important;
+  --background-highlight:#2c2c2e !important;
+  --background-press:#171717 !important;
+  --background-elevated-base:#2c2c2e !important;
+  --background-elevated-highlight:#3a3a3c !important;
+  --background-elevated-press:#252527 !important;
+  --background-tinted-base:rgba(255,255,255,.08) !important;
+  --background-tinted-highlight:rgba(255,255,255,.12) !important;
+  --background-tinted-press:rgba(255,255,255,.16) !important;
+  --text-base:var(--am-text) !important;
+  --text-subdued:var(--am-sub) !important;
+  --text-bright-accent:var(--am-accent) !important;
+  --essential-base:var(--am-text) !important;
+  --essential-subdued:rgba(235,235,245,.30) !important;
+  --essential-bright-accent:var(--am-accent) !important;
+  --decorative-base:#fff !important;
+  --decorative-subdued:rgba(255,255,255,.12) !important;
+  --encore-body-font-stack:var(--am-font), var(--fallback-fonts) !important;
+  --encore-title-font-stack:var(--am-font-display), var(--fallback-fonts) !important;
+  --encore-variable-font-stack:var(--am-font-display), var(--fallback-fonts) !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--am-accent) !important;
+  --background-highlight:var(--am-accent-hi) !important;
+  --background-press:#d9213a !important;
+  --text-base:#fff !important;
+  --essential-base:#fff !important;
+}
+body, button, input{ font-family:var(--am-font), var(--fallback-fonts) !important; }
+
+/* ---------- layout: sidebar full height, player as a toolbar on top ---------- */
+html, body{ background:var(--am-chrome) !important; }
+[data-testid="root"] > div:has(> #global-nav-bar){
+  --panel-gap:0px;
+  grid-template:
+    "top-banner top-banner top-banner" auto
+    "global-nav global-nav global-nav" auto
+    "left-sidebar now-playing-bar now-playing-bar" auto
+    "left-sidebar main-view right-sidebar" 1fr
+    / auto 1fr auto !important;
+  padding-top:0 !important;
+  background:transparent !important;
+}
+/* overlays that used to stop at the player's row now cover the whole window */
+[data-testid="root"] > div:has(> #global-nav-bar) > div:has(#floating-ui-popover-layer){ grid-area:1 / 1 / -1 / -1 !important; }
+#lyrics-cinema{ grid-area:main-view / main-view / main-view / right-sidebar !important; }
+
+#global-nav-bar{
+  background:var(--am-chrome) !important;
+  box-shadow:inset 0 -1px 0 var(--am-sep);
+  padding-top:8px !important;   /* room above the search field, painted in the chrome color */
+}
+/* the sidebar: translucent, with your cover glowing faintly through it */
+body::before{
+  content:""; position:fixed; left:0; top:0; z-index:-1; pointer-events:none;
+  width:22vw; height:30vh; transform-origin:0 0; transform:scale(4.6);
+  background:var(--cf-art, none) center / cover no-repeat;
+  filter:blur(8px) saturate(1.4) brightness(.55);
+  opacity:0; transition:opacity 1s ease;
+}
+html.cf-art body::before{ opacity:1; }
+#Desktop_LeftSidebar_Id,
+#Desktop_LeftSidebar_Id > nav,
+#Desktop_LeftSidebar_Id .YourLibraryX{ background:transparent !important; }
+#Desktop_LeftSidebar_Id > nav > div{
+  background:var(--am-side) !important;
+  border-radius:0 !important;
+  box-shadow:inset -1px 0 0 var(--am-sep);
+}
+html:not(.cf-art) #Desktop_LeftSidebar_Id > nav > div{ background:#262628 !important; }
+
+#main-view{ background:var(--am-bg) !important; border-radius:0 !important; }
+div:has(> .LayoutResizer__inline-start) > div:first-child{
+  background:var(--am-bg) !important;
+  border-radius:0 !important;
+  box-shadow:inset 1px 0 0 var(--am-sep);
+}
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; border-radius:0 !important; }
+
+/* ---------- the toolbar player with the LCD ---------- */
+div:has(> [data-testid="now-playing-bar"]){ background:var(--am-bar) !important; }
+[data-testid="now-playing-bar"]{
+  background:var(--am-bar) !important;
+  box-shadow:inset 0 -1px 0 var(--am-sep);
+  padding:0 16px !important;
+}
+[data-testid="now-playing-bar"] > div{
+  display:grid !important;
+  grid-template-columns:minmax(220px, 1fr) minmax(320px, 620px) minmax(220px, 1fr);
+  grid-template-areas:"ctl lcd ext";
+  align-items:center;
+  column-gap:18px;
+  height:72px;
+}
+[data-testid="now-playing-bar"] > div > div:has([data-testid="player-controls"]),
+[data-testid="player-controls"]{ display:contents !important; }
+[data-testid="general-controls"]{ grid-area:ctl; justify-content:flex-start !important; gap:4px; }
+[data-testid="general-controls"] > div{ flex:0 0 auto !important; width:auto !important; gap:4px; }
+/* LCD */
+[data-testid="now-playing-bar"] > div > div:first-child{
+  grid-area:lcd;
+  width:auto !important; min-width:0 !important;
+  height:58px;
+  display:flex; align-items:center;
+  background:var(--am-lcd);
+  border-radius:9px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.4);
+  padding:0 10px 0 6px;
+  overflow:hidden;
+}
+[data-testid="now-playing-bar"] > div > div:first-child > div{ width:100%; }
+[data-testid="now-playing-widget-v2"]{ width:100%; align-items:center; }
+[data-testid="now-playing-widget-v2"] > div:nth-child(2){ flex:1 1 auto !important; min-width:0; text-align:center; padding-bottom:8px; }
+[data-testid="now-playing-widget-v2"] > div:nth-child(2) span{ justify-content:center; }
+[data-testid="now-playing-widget-v2"] [data-testid="cover-art-container"] [style*="width"]{ width:46px !important; height:46px !important; }
+[data-testid="now-playing-widget-v2"] [data-testid="cover-art-container"] *{ border-radius:4px !important; }
+[data-testid="now-playing-widget-v2"] [data-testid="context-item-link"]{ font-size:13px; font-weight:600; }
+html.cf-newtrack [data-testid="now-playing-widget-v2"] [data-testid="cover-art-image"]{ animation:am-flip .6s cubic-bezier(.2,.8,.2,1); }
+@keyframes am-flip{ from{ transform:perspective(200px) rotateY(-70deg); opacity:.2; } }
+/* the progress line runs along the bottom of the LCD; times show on hover */
+[data-testid="player-controls"] > div:last-child{
+  grid-area:lcd; align-self:end; justify-self:stretch; z-index:1;
+  width:auto !important; min-width:0 !important; max-width:none !important;
+  margin:0 14px 1px 64px;
+  gap:6px;
+}
+[data-testid="playback-position"],
+[data-testid="playback-duration"]{ font-size:10px !important; min-width:0 !important; width:auto !important; opacity:0; transition:opacity .2s ease; }
+[data-testid="now-playing-bar"]:hover [data-testid="playback-position"],
+[data-testid="now-playing-bar"]:hover [data-testid="playback-duration"]{ opacity:.8; }
+[data-testid="progress-bar"]{
+  --fg-color:rgba(255,255,255,.62) !important;
+  --bg-color:rgba(255,255,255,.14) !important;
+  --is-active-fg-color:var(--am-accent) !important;
+}
+[data-testid="now-playing-bar"] > div > div:last-child{ grid-area:ext; width:auto !important; min-width:0 !important; justify-content:flex-end; }
+/* play is a bare glyph, like the app's toolbar */
+[data-testid="control-button-playpause"]{ background:transparent !important; }
+[data-testid="control-button-playpause"] > span{
+  --text-base:#fff;
+  background:transparent !important;
+  color:#fff !important;
+  transform:scale(1.45);
+}
+[data-testid="control-button-playpause"]:hover > span{ transform:scale(1.55); }
+[data-testid="control-button-skip-back"] svg,
+[data-testid="control-button-skip-forward"] svg{ transform:scale(1.2); }
+
+/* ---------- content ---------- */
+header[data-testid="topbar"] > div:first-child{
+  background-color:rgba(31,31,31,.84) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);
+  backdrop-filter:blur(20px) saturate(1.8);
+  border-radius:0 !important;
+  box-shadow:inset 0 -1px 0 var(--am-sep);
+}
+/* flat headers: no color wash */
+[data-testid="entity-header"] > div:first-child{ background:none !important; }
+#main-view section div:empty[style*="--background-base"],
+#main-view main > div > div[style^="background-color"]{ display:none !important; }
+/* carousel edge fades are painted in Spotify's #121212 */
+div:has(> [data-testid="carousel-scroller"])::before{ background-image:linear-gradient(90deg, var(--am-bg), transparent) !important; }
+div:has(> [data-testid="carousel-scroller"])::after{ background-image:linear-gradient(-90deg, var(--am-bg), transparent) !important; }
+#main-view main [style*="--background-base"][style*="opacity"]{ background-color:rgba(31,31,31,.9) !important; -webkit-backdrop-filter:blur(20px) saturate(1.8); backdrop-filter:blur(20px) saturate(1.8); }
+[data-testid="entity-header"] h1,
+[data-testid="entity-header"] h1 *{
+  font-family:var(--am-font-display) !important;
+  font-weight:700 !important;
+  letter-spacing:-.02em !important;
+}
+[data-testid="entity-header"] h1{ font-size:clamp(28px, 3.4vw, 48px) !important; line-height:1.08 !important; }
+[data-testid="entity-header"] img{ border-radius:10px !important; box-shadow:0 12px 40px rgba(0,0,0,.55) !important; }
+[data-testid="entity-header"] a{ color:var(--am-accent) !important; }
+
+/* big circle play -> "Play" pill */
+[data-testid="action-bar-row"] [data-testid="play-button"] > span{
+  width:auto !important; height:36px !important;
+  padding:0 20px 0 14px !important;
+  border-radius:8px !important;
+  gap:6px;
+}
+[data-testid="action-bar-row"] [data-testid="play-button"] > span::after{ content:"Play"; font:600 14px/1 var(--am-font); }
+[data-testid="action-bar-row"] [data-testid="play-button"][aria-label^="Pause"] > span::after{ content:"Pause"; }
+[data-testid="action-bar-row"] [data-testid="play-button"] svg{ width:16px; height:16px; }
+
+/* track lists: zebra rows, red selection */
+[data-testid="tracklist-row"]{ border-radius:6px; }
+#main-view :is([aria-rowindex$="0"],[aria-rowindex$="2"],[aria-rowindex$="4"],[aria-rowindex$="6"],[aria-rowindex$="8"]) > [data-testid="tracklist-row"]{ background:rgba(255,255,255,.05); }
+[data-testid="tracklist-row"]:hover{ background:rgba(255,255,255,.07) !important; }
+[data-testid="tracklist-row"][aria-selected="true"]{
+  background:var(--am-accent) !important;
+  --text-base:#fff; --text-subdued:rgba(255,255,255,.85); --text-bright-accent:#fff; --essential-bright-accent:#fff;
+}
+[data-testid="tracklist-row"] img{ border-radius:4px !important; }
+#main-view [role="grid"] > div[role="presentation"]:first-child{
+  --background-highlight:rgba(31,31,31,.94) !important;
+  box-shadow:0 1px 0 var(--am-sep);
+}
+
+/* artwork-first cards */
+[data-encore-id="card"],
+[data-encore-id="card"]:hover{ background:transparent !important; }
+[data-encore-id="card"] img,
+[data-testid="card-image"],
+[data-testid="card-image"] img{ border-radius:8px !important; }
+[data-testid="card-image"]{ box-shadow:0 6px 18px rgba(0,0,0,.35); }
+[data-encore-id="card"] img{ transition:filter .2s ease; }
+[data-encore-id="card"]:hover img{ filter:brightness(.8); }
+[data-encore-id="card"] [data-testid="card-image"] img[src*="ab6761"],
+[data-encore-id="card"] [data-testid="card-image"]:has(img[style*="50%"]){ border-radius:50% !important; }
+
+[data-encore-id="chip"] span,
+[data-encore-id="chip"] button{ border-radius:7px !important; }
+h2{ font-weight:700 !important; letter-spacing:-.01em; }
+
+#global-nav-bar form[role="search"] input{
+  background:rgba(255,255,255,.08) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important;
+  border-radius:9px !important;
+}
+#global-nav-bar form[role="search"] input:focus{ box-shadow:0 0 0 3px rgba(250,45,72,.45) !important; }
+[data-testid="home-button"]{ border-radius:10px !important; background:rgba(255,255,255,.06) !important; }
+
+[role="grid"][aria-label="Your Library"] [role="row"] > div{ border-radius:7px; }
+[role="grid"][aria-label="Your Library"] img{ border-radius:5px; }
+
+/* macOS-style menus: frosted, red highlight */
+[data-tippy-root] > *,
+[role="menu"]{
+  background:rgba(40,40,42,.86) !important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.8);
+  backdrop-filter:blur(30px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.10) !important;
+  border-radius:10px !important;
+  box-shadow:0 18px 50px rgba(0,0,0,.5) !important;
+}
+[role="menu"] [role="menuitem"]{ border-radius:5px !important; }
+[role="menu"] [role="menuitem"]:hover,
+[role="menu"] [role="menuitem"]:focus-visible{ background:var(--am-accent) !important; --text-base:#fff; --text-subdued:#fff; --essential-base:#fff; color:#fff !important; }
+[role="dialog"]{ border-radius:12px !important; }
+
+::selection{ background:rgba(250,45,72,.4); color:#fff; }
+.os-scrollbar-handle{ background:rgba(255,255,255,.22) !important; border-radius:999px !important; }
+.os-scrollbar-handle:hover{ background:rgba(255,255,255,.4) !important; }
+
+/* ---------- the expanded Now Playing view: the cover, blurred, fills the stage ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){ background:linear-gradient(180deg, #2c2c2e, #1b1b1d) !important; }
+html.cf-art div:has(> [style*="--header-buttons-hover-bg"])::before{
+  content:""; position:absolute; inset:-160px; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.38)), var(--cf-art, none) center / cover no-repeat;
+  filter:blur(80px) saturate(1.8) brightness(.66);
+}
+[style*="--header-buttons-hover-bg"]{ --header-text-color:var(--am-text) !important; }
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:transparent !important;
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:rgba(255,255,255,.62) !important;
+  --lyrics-color-inactive:rgba(255,255,255,.55) !important;
+  --lyrics-color-messaging:rgba(255,255,255,.55) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:12px !important;
+  box-shadow:0 30px 70px -22px rgba(0,0,0,.7), 0 2px 10px rgba(0,0,0,.25) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:12px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:#000 !important; }
+/* the Lyrics preview card in the Now Playing panel: the same blurred cover, in miniature */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:#2c2c2e !important;
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:rgba(255,255,255,.66) !important;
+  --lyrics-color-inactive:rgba(255,255,255,.62) !important;
+}
+html.cf-art [data-testid="lyrics-npv-section"]::before{   /* the card is already relative, clipped and stacked */
+  content:""; position:absolute; inset:-40px; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,.06), rgba(0,0,0,.34)), var(--cf-art, none) center / cover no-repeat;
+  filter:blur(28px) saturate(1.7) brightness(.6);
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.cf-newtrack [data-testid="now-playing-widget-v2"] [data-testid="cover-art-image"]{ animation:none; }
+}
+html.cf-calm.cf-newtrack [data-testid="now-playing-widget-v2"] [data-testid="cover-art-image"]{ animation:none; }
+
+/* window buttons (lofi.js swaps Spotify's for these) */
+#cf-winctl{ --cf-winctl-fg:rgba(255,255,255,.86); --cf-winctl-hover:rgba(255,255,255,.08); --cf-winctl-press:rgba(255,255,255,.05); }

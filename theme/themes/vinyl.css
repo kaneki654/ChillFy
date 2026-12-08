@@ -1,0 +1,307 @@
+/* =====================================================================
+   ChillFy theme — Vinyl
+   A warm hi-fi corner: walnut and brass, serif type, a receiver-style
+   player with an amber tuning dial and twin VU needles that dance while
+   music plays, and a real turntable in the Now Playing panel — your cover
+   is the record label, the platter spins and the tonearm drops on play.
+   Album cards are sleeves: point at one and the record slides out.
+   ===================================================================== */
+
+@property --v-needle-l{ syntax:"<angle>"; inherits:false; initial-value:-52deg; }
+@property --v-needle-r{ syntax:"<angle>"; inherits:false; initial-value:-52deg; }
+
+:root{
+  --v-brass:#e8a85a;
+  --v-brass-hi:#f6cf8e;
+  --v-brass-lo:#9c6a2f;
+  --v-amber:#ffb347;
+  --v-cream:#f4e7d1;
+  --v-sub:#c7b092;
+  --v-walnut:#1c120b;
+  --v-panel:rgba(40,26,16,.94);
+  --v-line:rgba(232,168,90,.20);
+  --v-serif:"Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --v-grain:
+    repeating-linear-gradient(91deg, rgba(255,235,200,.022) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(89deg, rgba(0,0,0,.10) 0 1px, transparent 1px 13px);
+  --cf-accent:var(--v-brass);
+  --cf-accent-ink:#24160a;
+}
+
+/* ---------- tokens ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:var(--v-panel) !important;
+  --background-highlight:rgba(232,168,90,.10) !important;
+  --background-press:rgba(232,168,90,.16) !important;
+  --background-elevated-base:#33221a !important;
+  --background-elevated-highlight:#402b20 !important;
+  --background-elevated-press:#2a1c15 !important;
+  --background-tinted-base:rgba(244,231,209,.08) !important;
+  --background-tinted-highlight:rgba(244,231,209,.13) !important;
+  --background-tinted-press:rgba(244,231,209,.18) !important;
+  --text-base:var(--v-cream) !important;
+  --text-subdued:var(--v-sub) !important;
+  --text-bright-accent:var(--v-brass) !important;
+  --essential-base:var(--v-cream) !important;
+  --essential-subdued:#7d6650 !important;
+  --essential-bright-accent:var(--v-brass) !important;
+  --decorative-base:var(--v-cream) !important;
+  --decorative-subdued:#4a3424 !important;
+  --encore-title-font-stack:var(--v-serif), var(--fallback-fonts) !important;
+  --encore-variable-font-stack:var(--v-serif), var(--fallback-fonts) !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--v-brass) !important;
+  --background-highlight:var(--v-brass-hi) !important;
+  --background-press:var(--v-brass-lo) !important;
+  --text-base:#24160a !important;
+  --essential-base:#24160a !important;
+}
+
+/* ---------- the room ---------- */
+html, body{
+  background:
+    radial-gradient(120vmax 80vmax at 50% 0%, rgba(255,170,90,.10), transparent 60%),
+    var(--v-grain),
+    linear-gradient(180deg, #24170e, #120b06) !important;
+}
+[data-testid="root"] > div:has(> #global-nav-bar){ --panel-gap:10px; background:transparent !important; }
+#global-nav-bar,
+#Desktop_LeftSidebar_Id,
+#Desktop_LeftSidebar_Id > nav,
+#Desktop_LeftSidebar_Id .YourLibraryX,
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; }
+#Desktop_LeftSidebar_Id > nav > div,
+#main-view,
+div:has(> .LayoutResizer__inline-start) > div:first-child{
+  background:var(--v-grain), linear-gradient(180deg, rgba(46,30,19,.96), rgba(31,20,13,.97)) !important;
+  border:1px solid var(--v-line);
+  border-radius:10px !important;
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.18), inset 0 -18px 40px rgba(0,0,0,.25), 0 14px 34px rgba(0,0,0,.45);
+}
+#Desktop_PanelContainer_Id, #Desktop_PanelContainer_Id > div{ border-radius:9px !important; }
+#main-view section div:empty[style*="--background-base"],
+#main-view main > div > div[style^="background-color"]{ opacity:.25; }
+div:has(> [data-testid="carousel-scroller"])::before,
+div:has(> [data-testid="carousel-scroller"])::after{ display:none !important; }
+
+/* ---------- the turntable (Now Playing panel) ---------- */
+[data-npv-root] [data-canvas-surface]{ display:none !important; }
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child{
+  position:relative;
+  aspect-ratio:1 / 1;
+  overflow:hidden;
+  border-radius:12px;
+  background:
+    radial-gradient(circle at 50% 50%, #2b1d13 0 47.5%, #120c07 48% 49%, transparent 49.5%),
+    var(--v-grain),
+    linear-gradient(145deg, #5a3a22, #2e1d11 60%, #3c2716);
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.28), inset 0 -14px 34px rgba(0,0,0,.5), 0 14px 30px rgba(0,0,0,.5);
+}
+/* the record */
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::before{
+  content:""; position:absolute; inset:5.5%; border-radius:50%; z-index:0;
+  background:
+    conic-gradient(from 25deg, transparent 0 7%, rgba(255,255,255,.08) 11%, transparent 15% 54%, rgba(255,255,255,.06) 58%, transparent 62%),
+    repeating-radial-gradient(circle at 50% 50%, #0b0b0b 0 1.3px, #171717 1.3px 2.8px),
+    #0a0a0a;
+  box-shadow:0 8px 22px rgba(0,0,0,.65), inset 0 0 0 2px #050505;
+  animation:v-spin 1.8s linear infinite paused;
+}
+/* the label: your cover */
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div{
+  position:absolute !important; inset:34.5% !important; z-index:1;
+  width:auto !important; height:auto !important;
+  opacity:1 !important;
+  border-radius:50%;
+  background:var(--cf-art-sm, radial-gradient(circle, #c0392b 0 60%, #8e2a1f 61%)) center / cover;
+  box-shadow:0 0 0 3px #120c07, 0 0 0 4px rgba(232,168,90,.35);
+  animation:v-spin 1.8s linear infinite paused;
+}
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div > *{ visibility:hidden !important; }
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div::after{
+  content:""; position:absolute; inset:44%; border-radius:50%; background:#0b0704; box-shadow:0 0 0 1px rgba(232,168,90,.5);
+}
+/* the tonearm: parks off the record, drops on when music plays */
+[data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::after{
+  content:""; position:absolute; z-index:2; right:2%; top:2%; width:16%; height:72%;
+  background:
+    radial-gradient(circle at 50% 8%, #f6d9a8 0 6.5%, #b8874a 7% 11.5%, #3a2614 12% 14.5%, transparent 15%),
+    linear-gradient(90deg, transparent 45%, #e2bb80 45% 55%, transparent 55%) 0 8% / 100% 84% no-repeat,
+    linear-gradient(180deg, #f0cf98, #a3763d) 22% 100% / 52% 13% no-repeat;
+  transform-origin:50% 8%;
+  transform:rotate(-14deg);
+  transition:transform 1.4s cubic-bezier(.45,0,.2,1);
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.55));
+}
+html.chill-playing [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::after{ transform:rotate(13deg); }
+html.chill-playing [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::before,
+html.chill-playing [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div{ animation-play-state:running; }
+@keyframes v-spin{ to{ transform:rotate(360deg); } }
+
+/* ---------- the receiver (player bar) ---------- */
+div:has(> [data-testid="now-playing-bar"]){ background:transparent !important; }
+[data-testid="now-playing-bar"]{
+  background:
+    repeating-linear-gradient(90deg, rgba(255,240,215,.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #4a3423 0%, #2c1e13 46%, #22170e 100%) !important;
+  border:1px solid rgba(232,168,90,.28);
+  border-radius:10px !important;
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.35), inset 0 -2px 0 rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.5);
+  padding:0 16px 0 10px !important;
+}
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{ box-shadow:0 0 0 2px #120c07, 0 0 0 3px rgba(232,168,90,.45), 0 6px 14px rgba(0,0,0,.5); }
+/* brass knob */
+[data-testid="control-button-playpause"]{ background:transparent !important; }
+[data-testid="control-button-playpause"] > span,
+[data-testid="play-button"] > span{
+  --text-base:#24160a;
+  color:#24160a !important;
+  background:
+    radial-gradient(circle at 35% 28%, #fff3d6 0 8%, transparent 32%),
+    repeating-conic-gradient(from 0deg, rgba(0,0,0,.06) 0 3deg, rgba(255,255,255,.05) 3deg 6deg),
+    radial-gradient(circle at 50% 50%, var(--v-brass-hi), var(--v-brass) 55%, var(--v-brass-lo)) !important;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.35), inset 0 1px 1px rgba(255,255,255,.6), 0 4px 10px rgba(0,0,0,.5) !important;
+}
+/* amber tuning dial */
+[data-testid="playback-progressbar"]{
+  background:repeating-linear-gradient(90deg, rgba(232,168,90,.45) 0 1px, transparent 1px 12px) 0 50% / 100% 9px no-repeat;
+}
+[data-testid="progress-bar"]{
+  --fg-color:var(--v-amber) !important;
+  --bg-color:rgba(255,179,71,.14) !important;
+  --is-active-fg-color:#ffd38a !important;
+  filter:drop-shadow(0 0 4px rgba(255,170,60,.75));
+}
+[data-testid="playback-position"], [data-testid="playback-duration"]{ color:var(--v-amber) !important; font-variant-numeric:tabular-nums; }
+/* twin VU meters flank the transport */
+[data-testid="general-controls"]::before,
+[data-testid="general-controls"]::after{
+  content:""; flex:0 0 auto; width:50px; height:28px; margin:0 14px;
+  border-radius:4px;
+  background:
+    conic-gradient(from calc(var(--v-needle-l) - 1deg) at 50% 100%, #2a160a 0 2deg, transparent 2deg 360deg),
+    conic-gradient(from -58deg at 50% 100%, transparent 0 86deg, rgba(200,40,20,.75) 86deg 116deg, transparent 116deg),
+    radial-gradient(ellipse at 50% 120%, #fff1cf 0 42%, #f4c070 72%, #b7772d 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), inset 0 2px 6px rgba(0,0,0,.35), 0 0 0 1px rgba(232,168,90,.35);
+}
+[data-testid="general-controls"]::after{
+  background:
+    conic-gradient(from calc(var(--v-needle-r) - 1deg) at 50% 100%, #2a160a 0 2deg, transparent 2deg 360deg),
+    conic-gradient(from -58deg at 50% 100%, transparent 0 86deg, rgba(200,40,20,.75) 86deg 116deg, transparent 116deg),
+    radial-gradient(ellipse at 50% 120%, #fff1cf 0 42%, #f4c070 72%, #b7772d 100%);
+}
+html.chill-playing [data-testid="general-controls"]::before{ animation:v-vu-l 1.3s ease-in-out infinite; }
+html.chill-playing [data-testid="general-controls"]::after{ animation:v-vu-r 1.1s ease-in-out infinite; }
+@keyframes v-vu-l{ 0%{ --v-needle-l:-30deg; } 18%{ --v-needle-l:6deg; } 31%{ --v-needle-l:-12deg; } 47%{ --v-needle-l:22deg; } 63%{ --v-needle-l:-4deg; } 80%{ --v-needle-l:14deg; } 100%{ --v-needle-l:-30deg; } }
+@keyframes v-vu-r{ 0%{ --v-needle-r:-24deg; } 22%{ --v-needle-r:12deg; } 39%{ --v-needle-r:-8deg; } 55%{ --v-needle-r:26deg; } 72%{ --v-needle-r:0deg; } 86%{ --v-needle-r:18deg; } 100%{ --v-needle-r:-24deg; } }
+
+/* ---------- sleeves: the record slides out ---------- */
+[data-encore-id="card"]{ background:transparent !important; border-radius:8px !important; transition:background-color .3s ease !important; }
+[data-encore-id="card"]:hover{ background:rgba(232,168,90,.07) !important; }
+[data-encore-id="card"] [data-testid="card-image"]{ overflow:visible !important; isolation:isolate; }
+[data-encore-id="card"] [data-testid="card-image"] img{ border-radius:3px !important; box-shadow:0 8px 18px rgba(0,0,0,.5); position:relative; z-index:1; }
+[data-encore-id="card"] [data-testid="card-image"]::after{
+  content:""; position:absolute; inset:3%; z-index:0; border-radius:50%;
+  background:
+    radial-gradient(circle, #e8a85a 0 15%, #120c07 15.5% 17%, transparent 17.5%),
+    repeating-radial-gradient(circle, #0c0c0c 0 1px, #1a1a1a 1px 2.4px);
+  box-shadow:0 6px 14px rgba(0,0,0,.5);
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+}
+[data-encore-id="card"]:hover [data-testid="card-image"]::after{ transform:translateX(26%) rotate(140deg); }
+
+/* ---------- type & surfaces ---------- */
+[data-testid="entity-header"] > div:first-child{ background-color:color-mix(in srgb, var(--background-base) 45%, transparent) !important; }
+[data-testid="entity-header"] h1,
+[data-testid="entity-header"] h1 *{ font-family:var(--v-serif) !important; font-style:italic; font-weight:700 !important; letter-spacing:-.01em !important; }
+[data-testid="entity-header"] h1{ color:var(--v-cream) !important; text-shadow:0 1px 0 rgba(255,255,255,.12), 0 6px 24px rgba(0,0,0,.45); }
+h2{ font-family:var(--v-serif) !important; font-weight:700 !important; }
+[data-testid="entity-header"] img{ border-radius:3px !important; box-shadow:0 14px 34px rgba(0,0,0,.6) !important; }
+header[data-testid="topbar"] > div:first-child,
+#main-view main [style*="--background-base"][style*="opacity"]{
+  background-color:color-mix(in srgb, var(--background-base) 30%, #2a1b11) !important;
+  box-shadow:inset 0 -1px 0 var(--v-line);
+}
+#main-view [role="grid"] > div[role="presentation"]:first-child{
+  --background-highlight:#2b1c12 !important;
+  box-shadow:0 1px 0 var(--v-line);
+}
+[data-testid="tracklist-row"]{ border-radius:6px; }
+[data-testid="tracklist-row"]:hover{ background:rgba(232,168,90,.08) !important; }
+[data-testid="tracklist-row"][aria-selected="true"]{ background:rgba(232,168,90,.18) !important; }
+[data-testid="tracklist-row"] img{ border-radius:3px !important; }
+
+#global-nav-bar form[role="search"] input{
+  background:rgba(0,0,0,.28) !important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 1px var(--v-line) !important;
+}
+#global-nav-bar form[role="search"] input:focus{ box-shadow:inset 0 1px 3px rgba(0,0,0,.5), 0 0 0 2px rgba(232,168,90,.55) !important; }
+[data-testid="home-button"]{ background:rgba(0,0,0,.28) !important; box-shadow:inset 0 0 0 1px var(--v-line) !important; }
+[data-tippy-root] > *,
+[role="menu"],
+[role="dialog"]{
+  background:#2a1c13 !important;
+  border:1px solid rgba(232,168,90,.3) !important;
+  border-radius:8px !important;
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.18), 0 20px 50px rgba(0,0,0,.6) !important;
+}
+::selection{ background:rgba(232,168,90,.4); color:#fff; }
+.os-scrollbar-handle{ background:rgba(232,168,90,.35) !important; border-radius:999px !important; }
+.os-scrollbar-handle:hover{ background:rgba(232,168,90,.55) !important; }
+#spotdev-tag{ color:var(--v-brass) !important; }
+
+/* ---------- the expanded Now Playing view: walnut under a reading lamp ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){
+  background:var(--v-grain), radial-gradient(ellipse 70% 55% at 50% 0%, rgba(255,179,71,.12), transparent 70%), linear-gradient(180deg, rgba(52,35,23,.97), rgba(27,17,10,.98)) !important;
+  border:1px solid var(--v-line); border-radius:10px !important;
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.18), inset 0 -18px 40px rgba(0,0,0,.25), 0 14px 34px rgba(0,0,0,.45);
+}
+[style*="--header-buttons-hover-bg"]{ --header-text-color:var(--v-cream) !important; }
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:transparent !important;
+  --lyrics-color-active:var(--v-brass-hi) !important;
+  --lyrics-color-passed:var(--v-cream) !important;
+  --lyrics-color-inactive:var(--v-sub) !important;
+  --lyrics-color-messaging:var(--v-sub) !important;
+  font-family:var(--v-serif), var(--fallback-fonts);
+  text-shadow:0 0 18px rgba(255,179,71,.22);
+}
+/* brass bezels around the cover and the Canvas */
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:10px !important;
+  box-shadow:0 0 0 3px #120c07, 0 0 0 5px rgba(232,168,90,.55), 0 30px 60px -18px rgba(0,0,0,.75) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:10px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:var(--v-walnut) !important; }
+/* the Lyrics preview card in the Now Playing panel: walnut with a brass edge */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:#3a281b !important;
+  --lyrics-color-active:var(--v-brass-hi) !important;
+  --lyrics-color-passed:var(--v-cream) !important;
+  --lyrics-color-inactive:var(--v-sub) !important;
+  background-image:var(--v-grain), radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255,179,71,.10), transparent 70%) !important;
+  box-shadow:inset 0 1px 0 rgba(246,207,142,.22), inset 0 0 0 1px rgba(232,168,90,.24);
+}
+
+/* ---------- calm ---------- */
+html.cf-calm [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::before,
+html.cf-calm [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div,
+html.cf-calm [data-testid="general-controls"]::before,
+html.cf-calm [data-testid="general-controls"]::after{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){
+  [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child::before,
+  [data-npv-root] [data-overlayscrollbars-viewport] > div > div:first-child > div,
+  [data-testid="general-controls"]::before,
+  [data-testid="general-controls"]::after{ animation:none !important; }
+}
+
+/* window buttons (lofi.js swaps Spotify's for these): cream on walnut, brass hover */
+#cf-winctl{ --cf-winctl-fg:var(--v-cream); --cf-winctl-hover:rgba(232,168,90,.18); --cf-winctl-press:rgba(232,168,90,.10); }

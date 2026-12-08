@@ -1,0 +1,15 @@
+{
+  "name": "chillfy-download-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local, Spotify-style download library for ChillFy. Imports audio files the user is authorized to download.",
+  "main": "downloader/server.js",
+  "scripts": { "start": "node downloader/server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "music-metadata": "^7.14.0",
+    "node-id3": "^0.2.9"
+  }
+}

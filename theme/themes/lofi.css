@@ -1,0 +1,319 @@
+/* =====================================================================
+   ChillFy theme — Lofi
+   dusk sky that follows the time of day, soft rain, frosted panels,
+   spinning vinyl cover, lavender/ember accents.
+   Ctrl+Alt+L cycles: full -> calm (no rain) -> lite (no fx)
+   ===================================================================== */
+
+:root{
+  --chill-lav:var(--spotdev-accent,#B3A6FF);
+  --chill-lav-deep:#8B7CF6;
+  --chill-ember:#FF8A5B;
+  --chill-mint:#5ED3C2;
+  --chill-ink:#0d0b16;
+  --chill-sky-1:#1b1533;
+  --chill-sky-2:#120f22;
+  --chill-sky-3:#0b0914;
+  --chill-glow-1:rgba(255,138,91,.20);
+  --chill-glow-2:rgba(94,211,194,.10);
+  --chill-glass:rgba(22,18,36,.62);
+  --chill-line:rgba(255,255,255,.07);
+  --cf-accent:var(--chill-lav);
+  --cf-accent-ink:#120f1e;
+}
+/* time-of-day skies (lofi.js sets <html data-chill-hour>) */
+html[data-chill-hour="morning"]{
+  --chill-sky-1:#2a2147; --chill-sky-2:#1d1834; --chill-sky-3:#120f20;
+  --chill-glow-1:rgba(255,190,140,.22); --chill-glow-2:rgba(160,200,255,.12);
+}
+html[data-chill-hour="afternoon"]{
+  --chill-sky-1:#262046; --chill-sky-2:#1a1631; --chill-sky-3:#100e1d;
+  --chill-glow-1:rgba(255,170,120,.18); --chill-glow-2:rgba(94,211,194,.14);
+}
+html[data-chill-hour="evening"]{
+  --chill-sky-1:#2b1838; --chill-sky-2:#1a1228; --chill-sky-3:#0e0a17;
+  --chill-glow-1:rgba(255,120,90,.26); --chill-glow-2:rgba(180,120,255,.12);
+}
+html[data-chill-hour="night"],
+html[data-chill-hour="late-night"]{
+  --chill-sky-1:#141130; --chill-sky-2:#0e0c20; --chill-sky-3:#080712;
+  --chill-glow-1:rgba(139,124,246,.16); --chill-glow-2:rgba(94,211,194,.08);
+}
+
+/* ---------- Spotify encore tokens -> lofi ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:var(--chill-glass) !important;
+  --background-highlight:rgba(255,255,255,.06) !important;
+  --background-press:rgba(255,255,255,.10) !important;
+  --background-elevated-base:#1e1a2e !important;
+  --background-elevated-highlight:#282340 !important;
+  --background-elevated-press:#2f2a4a !important;
+  --background-tinted-base:rgba(179,166,255,.08) !important;
+  --background-tinted-highlight:rgba(179,166,255,.14) !important;
+  --background-tinted-press:rgba(179,166,255,.20) !important;
+  --text-base:#EEEAF9 !important;
+  --text-subdued:#A39CC8 !important;
+  --text-bright-accent:var(--chill-lav) !important;
+  --text-positive:var(--chill-mint) !important;
+  --essential-base:#EEEAF9 !important;
+  --essential-subdued:#6E6890 !important;
+  --essential-bright-accent:var(--chill-lav) !important;
+  --essential-positive:var(--chill-mint) !important;
+  --decorative-base:#EEEAF9 !important;
+  --decorative-subdued:#2c2744 !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--chill-lav) !important;
+  --background-highlight:#C4B9FF !important;
+  --background-press:#9C8CF5 !important;
+  --text-base:#120f1e !important;
+  --essential-base:#120f1e !important;
+}
+
+/* ---------- the scene behind everything ---------- */
+html, body{ background:var(--chill-ink) !important; }
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 28% 8%,  rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 46% 22%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(2px 2px at 63% 12%, rgba(255,255,255,.50), transparent 60%),
+    radial-gradient(1.5px 1.5px at 77% 26%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(2px 2px at 89% 9%,  rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(1.2px 1.2px at 35% 34%, rgba(255,255,255,.30), transparent 60%),
+    radial-gradient(1.2px 1.2px at 70% 40%, rgba(255,255,255,.25), transparent 60%),
+    radial-gradient(1100px 620px at 85% -10%, var(--chill-glow-1), transparent 62%),
+    radial-gradient(900px 700px at -5% 110%, var(--chill-glow-2), transparent 60%),
+    linear-gradient(180deg, var(--chill-sky-1) 0%, var(--chill-sky-2) 55%, var(--chill-sky-3) 100%);
+  animation:chill-twinkle 7s ease-in-out infinite alternate;
+  transition:background 2s ease;
+}
+body::after{
+  content:""; position:fixed; inset:-50% -10% 0 -10%; z-index:-1; pointer-events:none;
+  opacity:.16;
+  background-image:
+    repeating-linear-gradient(105deg, transparent 0 18px, rgba(200,210,255,.55) 18px 19px, transparent 19px 46px),
+    repeating-linear-gradient(105deg, transparent 0 31px, rgba(200,210,255,.35) 31px 32px, transparent 32px 71px);
+  background-size:220px 220px, 330px 330px;
+  animation:chill-rain .9s linear infinite;
+}
+@keyframes chill-twinkle{ from{filter:brightness(.92)} to{filter:brightness(1.08)} }
+@keyframes chill-rain{
+  from{ background-position:0 0, 0 0; }
+  to  { background-position:-60px 220px, -90px 330px; }
+}
+
+/* ---------- frame + frosted panels ---------- */
+[data-testid="root"] > div:has(> #global-nav-bar),
+#global-nav-bar,
+div:has(> [data-testid="now-playing-bar"]){ background:transparent !important; }
+
+#Desktop_LeftSidebar_Id > nav,
+#main-view,
+div:has(> .LayoutResizer__inline-start) > div:first-child{
+  background:var(--chill-glass) !important;
+  border:1px solid var(--chill-line);
+  border-radius:16px !important;
+  box-shadow:0 10px 40px rgba(0,0,0,.35);
+}
+#Desktop_LeftSidebar_Id{ background:transparent !important; }
+/* pinned rows need a solid backing or the list shows through them */
+#main-view [role="grid"] > div[role="presentation"]:first-child{ --background-highlight:#1a1630 !important; }
+/* inner layers repeat the panel color: keep a single glass layer */
+#Desktop_LeftSidebar_Id > nav > div,
+#Desktop_LeftSidebar_Id .YourLibraryX,
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; }
+
+/* now-playing bar */
+[data-testid="now-playing-bar"]{
+  background:linear-gradient(180deg, rgba(26,21,42,.78), rgba(16,13,27,.88)) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);
+  backdrop-filter:blur(22px) saturate(1.3);
+  border-top:1px solid rgba(179,166,255,.14) !important;
+  border-radius:16px 16px 0 0 !important;
+}
+
+/* ---------- vinyl cover in the player ---------- */
+[data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{
+  border-radius:50% !important;
+  -webkit-mask:radial-gradient(circle at center, transparent 0 8%, #000 8.6%);
+  mask:radial-gradient(circle at center, transparent 0 8%, #000 8.6%);
+  box-shadow:0 0 0 2px rgba(0,0,0,.6), 0 0 18px rgba(179,166,255,.25);
+  animation:chill-spin 9s linear infinite;
+  animation-play-state:paused;
+}
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{ background:transparent !important; border-radius:50% !important; }
+html.chill-playing [data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{ animation-play-state:running; }
+@keyframes chill-spin{ to{ transform:rotate(360deg); } }
+
+/* ---------- controls ---------- */
+[data-testid="control-button-playpause"]{
+  background:var(--chill-lav) !important;
+  color:#120f1e !important;
+  border-radius:50%;
+  box-shadow:0 0 0 0 rgba(179,166,255,0);
+  transition:box-shadow .3s ease, transform .15s ease;
+}
+[data-testid="control-button-playpause"] > span{ background:var(--chill-lav) !important; }
+html.chill-playing [data-testid="control-button-playpause"]{ box-shadow:0 0 22px rgba(179,166,255,.45); }
+[data-testid="control-button-playpause"]:hover{ transform:scale(1.06); }
+/* the glow goes on the visible circle (the span), so play buttons hidden until hover stay hidden */
+[data-testid="play-button"] > span{ box-shadow:0 8px 26px rgba(179,166,255,.35) !important; }
+
+[data-testid="progress-bar"]{
+  --fg-color:var(--chill-lav) !important;
+  --bg-color:rgba(255,255,255,.14) !important;
+  --is-active-fg-color:var(--chill-ember) !important;
+}
+
+/* ---------- cards & art ---------- */
+[data-encore-id="card"]{
+  background:rgba(255,255,255,.035) !important;
+  border-radius:14px !important;
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease !important;
+}
+[data-encore-id="card"]:hover{
+  background:rgba(179,166,255,.09) !important;
+  transform:translateY(-3px);
+  box-shadow:0 12px 34px rgba(139,124,246,.18);
+}
+[data-encore-id="card"] img,
+[data-testid="card-image"] img{ border-radius:10px !important; }
+
+/* home shortcuts: soft glass tiles whose cover follows the rounded corner */
+#main-view div:has(> div > [data-testid="shortcut-background"]){
+  background:rgba(255,255,255,.045) !important;
+  border-radius:12px !important;
+  box-shadow:inset 0 0 0 1px rgba(179,166,255,.08);
+  transition:background .25s ease, box-shadow .25s ease !important;
+}
+#main-view div:has(> div > [data-testid="shortcut-background"]):hover{
+  background:rgba(179,166,255,.12) !important;
+  box-shadow:inset 0 0 0 1px rgba(179,166,255,.22), 0 10px 28px rgba(139,124,246,.16);
+}
+#main-view div:has(> [data-testid="shortcut-image"]){ background:transparent !important; border-radius:12px 0 0 12px; overflow:hidden; }
+#main-view [data-testid="shortcut-image"]{ border-radius:12px 0 0 12px !important; }
+/* the home color band fades out instead of ending in a hard line across the shortcuts */
+#main-view main > div > div[style^="background-color"]{
+  -webkit-mask-image:linear-gradient(180deg, #000 30%, transparent);
+  mask-image:linear-gradient(180deg, #000 30%, transparent);
+  opacity:.7;
+}
+
+[data-testid="tracklist-row"]:hover{ background:rgba(179,166,255,.07) !important; border-radius:8px; }
+[data-testid="tracklist-row"][aria-selected="true"]{ background:rgba(179,166,255,.14) !important; }
+
+[role="grid"][aria-label="Your Library"] [role="row"]:hover > div{ background:rgba(179,166,255,.07) !important; border-radius:10px; }
+
+#global-nav-bar form[role="search"] input{
+  background:rgba(255,255,255,.06) !important;
+  box-shadow:inset 0 0 0 1px rgba(179,166,255,.18) !important;
+  border-radius:999px !important;
+}
+
+/* context menus / popovers */
+[data-tippy-root] > *,
+[role="menu"], [role="dialog"]{
+  background:rgba(24,20,38,.94) !important;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(179,166,255,.14) !important;
+  border-radius:12px !important;
+}
+
+/* ---------- type ---------- */
+body, button, input{
+  font-family:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI","SpotifyMixUI",sans-serif !important;
+}
+h1, h2, [data-testid="entityTitle"]{ letter-spacing:-.01em; }
+::selection{ background:rgba(179,166,255,.35); color:#fff; }
+
+/* ---------- scrollbars ---------- */
+.os-scrollbar-handle{ background:rgba(179,166,255,.22) !important; border-radius:999px !important; }
+.os-scrollbar-handle:hover{ background:rgba(179,166,255,.4) !important; }
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-track{ background:transparent; }
+*::-webkit-scrollbar-thumb{ background:rgba(179,166,255,.22); border-radius:999px; border:2px solid transparent; background-clip:padding-box; }
+
+/* ---------- clock pill (from lofi.js) ---------- */
+#chillfy-clock{
+  position:fixed; right:22px; bottom:104px; z-index:5;
+  pointer-events:none;
+  font:600 12px/1 "Segoe UI Variable Text","Segoe UI",sans-serif;
+  letter-spacing:.04em; text-transform:lowercase;
+  color:#D9D3F7; padding:8px 12px; border-radius:999px;
+  background:rgba(22,18,36,.55);
+  border:1px solid rgba(179,166,255,.16);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  opacity:.85;
+}
+html.chill-ad #chillfy-clock::after{ content:"  \00b7  ad muted"; color:var(--chill-ember); font-weight:700; }
+
+/* ---------- the expanded Now Playing view: a window onto the night sky ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){
+  background:linear-gradient(180deg, rgba(22,18,36,.38), rgba(13,11,22,.82)) !important;
+  border:1px solid var(--chill-line); border-radius:16px !important;
+  box-shadow:0 10px 40px rgba(0,0,0,.35);
+}
+[style*="--header-buttons-hover-bg"]{ --header-text-color:#EEEAF9 !important; }
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:rgba(13,11,22,.30) !important;
+  --lyrics-color-active:#EEEAF9 !important;
+  --lyrics-color-passed:#cfc8ef !important;
+  --lyrics-color-inactive:#A39CC8 !important;
+  --lyrics-color-messaging:#A39CC8 !important;
+  text-shadow:0 0 26px rgba(179,166,255,.28);
+}
+/* the cover and the Canvas: soft corners, a lavender rim, lamplight underneath */
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:14px !important;
+  box-shadow:0 0 0 1px rgba(179,166,255,.24), 0 34px 70px -24px rgba(0,0,0,.75), 0 0 90px -30px var(--chill-glow-1) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:14px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:var(--chill-sky-3) !important; }
+/* the Lyrics preview card in the Now Playing panel: a lavender-tinted panel card */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:color-mix(in srgb, var(--chill-lav) 14%, #1e1a2e) !important;
+  --lyrics-color-active:#EEEAF9 !important;
+  --lyrics-color-passed:#cfc8ef !important;
+  --lyrics-color-inactive:#c4bce6 !important;
+  box-shadow:inset 0 0 0 1px rgba(179,166,255,.16);
+}
+[data-testid="lyrics-npv-section"] [data-testid="lyrics-line"]{ text-shadow:0 0 18px rgba(179,166,255,.25); }
+
+/* ---------- vibe modes ---------- */
+html.chill-norain body::after{ display:none; }
+html.chill-lite body::before{ animation:none; }
+html.chill-lite body::after{ display:none; }
+html.chill-lite [data-testid="now-playing-bar"],
+html.chill-lite [role="menu"],
+html.chill-lite [role="dialog"]{
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  background:#17142a !important;
+}
+html.chill-lite [data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{ animation:none !important; }
+
+/* carousel edge fades are painted in Spotify's #121212: on glass they read as dark bars */
+div:has(> [data-testid="carousel-scroller"])::before,
+div:has(> [data-testid="carousel-scroller"])::after{ display:none !important; }
+
+/* the Theme Studio's "reduce motion & effects" */
+html.cf-calm body::before{ animation:none; }
+html.cf-calm body::after{ display:none; }
+html.cf-calm [data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{ animation:none !important; }
+
+@media (prefers-reduced-motion: reduce){
+  body::before, body::after,
+  [data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{ animation:none !important; }
+}
+
+/* window buttons (lofi.js swaps Spotify's for these) */
+#cf-winctl{ --cf-winctl-fg:rgba(255,255,255,.9); --cf-winctl-hover:rgba(179,166,255,.16); --cf-winctl-press:rgba(179,166,255,.10); }

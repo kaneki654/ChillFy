@@ -1,0 +1,359 @@
+/* =====================================================================
+   ChillFy theme — Glossy
+   Liquid glass over your album art. The current cover swirls like ink
+   behind the window (WebGL, in lofi.js; a blurred drifting cover without
+   it), with a ripple and a flood of the new colors on every song change.
+   The panels are clear glass with a bright specular edge; the player floats
+   as a glass dock over the bottom of the app and the content scrolls
+   underneath it. With "Colors from the album art" on, the accent follows
+   each song's cover.
+   ===================================================================== */
+
+:root{
+  --g-accent:#8EC5FF;
+  --g-accent-2:#ff7ae5;
+  --g-ink:#06101f;
+  --g-deep:12,14,30;                       /* rgb triplet of the base tint */
+  --g-edge:rgba(255,255,255,.18);
+  --g-edge-top:rgba(255,255,255,.38);
+  --g-fill:linear-gradient(165deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.055) 36%, rgba(255,255,255,.075) 100%);
+  --g-radius:26px;
+  --g-dock-h:74px;
+  --g-dock-gap:14px;
+  --g-dock-space:calc(var(--g-dock-h) + var(--g-dock-gap) * 2 + 10px);
+  --cf-accent:var(--g-accent);
+  --cf-accent-ink:var(--g-ink);
+}
+html.cf-dyn{
+  --g-accent:var(--cf-dyn, #8EC5FF);
+  --g-accent-2:var(--cf-dyn-2, #ff7ae5);
+  --g-ink:var(--cf-dyn-ink, #06101f);
+  --g-deep:var(--cf-dyn-deep-rgb, 12,14,30);
+}
+
+/* ---------- Spotify encore tokens -> glass ---------- */
+:root,
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+[style*="--header-buttons-hover-bg"],          /* the expanded Now Playing view paints its own palette inline */
+[style*="--cinema-mode-bg-color-from"]{
+  --background-base:transparent !important;
+  --background-highlight:rgba(255,255,255,.10) !important;
+  --background-press:rgba(255,255,255,.16) !important;
+  --background-elevated-base:rgba(34,36,58,.74) !important;
+  --background-elevated-highlight:rgba(52,54,80,.80) !important;
+  --background-elevated-press:rgba(26,28,46,.80) !important;
+  --background-tinted-base:rgba(255,255,255,.12) !important;
+  --background-tinted-highlight:rgba(255,255,255,.18) !important;
+  --background-tinted-press:rgba(255,255,255,.24) !important;
+  --text-base:#fff !important;
+  --text-subdued:rgba(255,255,255,.72) !important;
+  --text-bright-accent:var(--g-accent) !important;
+  --essential-base:#fff !important;
+  --essential-subdued:rgba(255,255,255,.42) !important;
+  --essential-bright-accent:var(--g-accent) !important;
+  --decorative-base:#fff !important;
+  --decorative-subdued:rgba(255,255,255,.16) !important;
+}
+.encore-dark-theme .encore-bright-accent-set{
+  --background-base:var(--g-accent) !important;
+  --background-highlight:color-mix(in srgb, var(--g-accent), #fff 18%) !important;
+  --background-press:color-mix(in srgb, var(--g-accent), #000 15%) !important;
+  --text-base:var(--g-ink) !important;
+  --essential-base:var(--g-ink) !important;
+}
+
+/* ---------- the backdrop: your cover, blurred, drifting ---------- */
+html, body{ background:rgb(var(--g-deep)) !important; transition:background-color 1.2s ease; }
+/* painted small and blurred, then scaled up: a huge soft blur for very little GPU */
+body::before{
+  content:""; position:fixed; left:0; top:0; z-index:-1; pointer-events:none;
+  width:25vw; height:25vh;
+  transform-origin:0 0;
+  transform:translate(-6vw, -6vh) scale(4.5);
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.38)),
+    var(--cf-art, none) center / cover no-repeat;
+  filter:blur(9px) saturate(1.7) brightness(.82);
+  opacity:0;
+  transition:opacity 1s ease;
+  animation:g-drift 48s ease-in-out infinite alternate;
+}
+html.cf-art body::before{ opacity:1; }
+html.cf-newtrack body::before{ animation:g-drift 48s ease-in-out infinite alternate, g-swap 1.4s ease-out; }
+@keyframes g-drift{
+  0%  { transform:translate(-6vw, -6vh) scale(4.5); }
+  50% { transform:translate(-9vw, -4vh) scale(4.75); }
+  100%{ transform:translate(-5vw, -9vh) scale(4.95); }
+}
+@keyframes g-swap{ from{ filter:blur(9px) saturate(1.7) brightness(.3); } }
+/* colored light blobs from the cover's palette */
+body::after{
+  content:""; position:fixed; inset:-25%; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(38vmax 38vmax at 22% 30%, color-mix(in srgb, var(--g-accent) 42%, transparent), transparent 70%),
+    radial-gradient(34vmax 34vmax at 78% 24%, color-mix(in srgb, var(--g-accent-2) 36%, transparent), transparent 70%),
+    radial-gradient(40vmax 40vmax at 58% 82%, color-mix(in srgb, var(--g-accent) 26%, transparent), transparent 70%);
+  opacity:.55;
+  transition:opacity 1s ease;
+  animation:g-blobs 36s ease-in-out infinite alternate;
+}
+html:not(.cf-art) body::after{ opacity:.9; }
+@keyframes g-blobs{
+  from{ transform:rotate(0deg) scale(1); }
+  to  { transform:rotate(28deg) scale(1.12); }
+}
+/* "Liquid motion": lofi.js swirls the cover in WebGL (#cf-liquid, ripple + color flood on each new
+   song) and this CSS backdrop, the fallback, fades out and stops animating underneath it */
+html.cf-liquid body::before,
+html.cf-liquid body::after{
+  opacity:0 !important; visibility:hidden; animation-play-state:paused !important;
+  transition:opacity 1s ease, visibility 0s linear 1s;
+}
+
+/* ---------- layout: roomier grid, glass panels ---------- */
+[data-testid="root"] > div:has(> #global-nav-bar){
+  --panel-gap:12px;
+  background:transparent !important;
+  padding-bottom:0 !important;
+}
+#global-nav-bar,
+#Desktop_LeftSidebar_Id,
+#Desktop_LeftSidebar_Id > nav{ background:transparent !important; }
+
+#Desktop_LeftSidebar_Id > nav > div,
+#main-view,
+div:has(> .LayoutResizer__inline-start) > div:first-child{
+  background:var(--g-fill), rgba(var(--g-deep), .30) !important;
+  border:1px solid var(--g-edge);
+  border-top-color:var(--g-edge-top);
+  border-radius:var(--g-radius) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 30px 60px -24px rgba(0,0,0,.55);
+}
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id > div{ background:transparent !important; border-radius:calc(var(--g-radius) - 1px) !important; }
+
+/* Now Playing canvas video: fade into the glass instead of into Spotify's near-black */
+#Desktop_PanelContainer_Id div:has(> div > div > video){
+  -webkit-mask-image:linear-gradient(180deg, #000 52%, transparent 94%);
+  mask-image:linear-gradient(180deg, #000 52%, transparent 94%);
+}
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(2){ background-image:none !important; }
+#Desktop_PanelContainer_Id div:has(> video) + div > div:nth-child(3){ opacity:.45; }
+#spotdev-tag{ color:rgba(255,255,255,.5) !important; }
+
+/* top bar: frosted strip once you scroll */
+header[data-testid="topbar"] > div:first-child{
+  background-color:color-mix(in srgb, var(--background-base) 32%, rgba(var(--g-deep), .30)) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);
+  backdrop-filter:blur(26px) saturate(1.7);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.12);
+}
+/* home: the color band behind the greeting becomes a soft tint; the sticky chip bar frosts */
+#main-view main > div > div[style^="background-color"]{
+  opacity:.35;
+  /* fade out rather than end in a hard line across the shortcuts */
+  -webkit-mask-image:linear-gradient(180deg, #000 30%, transparent);
+  mask-image:linear-gradient(180deg, #000 30%, transparent);
+}
+/* carousel edge fades are painted in Spotify's #121212: on glass they read as dark bars */
+div:has(> [data-testid="carousel-scroller"])::before,
+div:has(> [data-testid="carousel-scroller"])::after{ display:none !important; }
+#main-view main [style*="--background-base"][style*="opacity"]{
+  background-color:color-mix(in srgb, var(--background-base) 35%, rgba(var(--g-deep), .35)) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.7);
+  backdrop-filter:blur(26px) saturate(1.7);
+}
+/* playlist / album hero: the extracted color becomes a tint */
+[data-testid="entity-header"] > div:first-child{
+  background-color:color-mix(in srgb, var(--background-base) 34%, transparent) !important;
+  background-image:linear-gradient(180deg, rgba(255,255,255,.10), transparent 75%) !important;
+}
+[data-testid="entity-header"] h1{
+  background:linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--g-accent), #fff 45%));
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent !important;
+  filter:drop-shadow(0 4px 22px rgba(0,0,0,.25));
+}
+/* pinned track-list header: frosted, so the rows blur as they pass under */
+#main-view [role="grid"] > div[role="presentation"]:first-child{
+  --background-highlight:rgba(var(--g-deep), .55) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);
+  backdrop-filter:blur(20px) saturate(1.6);
+}
+
+/* ---------- the floating glass dock ---------- */
+div:has(> [data-testid="now-playing-bar"]){
+  position:fixed !important;
+  left:50%; bottom:var(--g-dock-gap);
+  width:min(1120px, calc(100% - 2 * var(--g-dock-gap)));
+  transform:translateX(-50%);
+  background:transparent !important;
+  z-index:6;
+}
+[data-testid="now-playing-bar"]{
+  border-radius:999px !important;
+  padding:0 22px 0 9px !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.08) 55%, rgba(255,255,255,.12) 100%),
+    rgba(var(--g-deep), .42) !important;
+  border:1px solid rgba(255,255,255,.26);
+  border-top-color:rgba(255,255,255,.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.45),
+    inset 0 -12px 26px rgba(255,255,255,.05),
+    0 22px 50px rgba(0,0,0,.50),
+    0 2px 10px rgba(0,0,0,.25);
+  -webkit-backdrop-filter:blur(30px) saturate(1.9);
+  backdrop-filter:blur(30px) saturate(1.9);
+}
+/* round cover with a glass ring */
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"],
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"] div,
+[data-testid^="now-playing-widget"] [data-testid="cover-art-image"]{ border-radius:50% !important; }
+[data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{
+  background:transparent !important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 8px 20px rgba(0,0,0,.45);
+  transition:box-shadow .6s ease;
+}
+html.chill-playing [data-testid^="now-playing-widget"] [data-testid="cover-art-button"]{
+  box-shadow:0 0 0 2px rgba(255,255,255,.7), 0 0 26px color-mix(in srgb, var(--g-accent) 70%, transparent), 0 8px 20px rgba(0,0,0,.45);
+}
+/* content scrolls out from under the dock */
+.main-view-container__scroll-node-child{ padding-bottom:var(--g-dock-space) !important; }
+#Desktop_LeftSidebar_Id [data-overlayscrollbars-viewport] > div::after,
+#Desktop_PanelContainer_Id [data-overlayscrollbars-viewport] > div::after{
+  content:""; display:block; height:var(--g-dock-space);
+}
+
+/* ---------- glossy orb buttons ---------- */
+[data-testid="control-button-playpause"]{ background:transparent !important; }
+[data-testid="control-button-playpause"] > span,
+[data-testid="play-button"] > span{
+  --text-base:var(--g-ink);
+  color:var(--g-ink) !important;
+  background:
+    radial-gradient(120% 120% at 30% 18%, rgba(255,255,255,.95) 0 7%, rgba(255,255,255,.38) 22%, transparent 44%),
+    linear-gradient(165deg, color-mix(in srgb, var(--g-accent), #fff 28%), color-mix(in srgb, var(--g-accent), #000 26%)) !important;
+  box-shadow:
+    inset 0 -4px 10px rgba(0,0,0,.22),
+    inset 0 2px 2px rgba(255,255,255,.75),
+    0 8px 22px color-mix(in srgb, var(--g-accent) 55%, transparent) !important;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease !important;
+}
+[data-testid="control-button-playpause"] > span{ transform:scale(1.14); }
+[data-testid="control-button-playpause"]:hover > span{ transform:scale(1.22); }
+[data-testid="play-button"]:hover > span{ transform:scale(1.06); }
+
+[data-testid="progress-bar"]{
+  --fg-color:#fff !important;
+  --bg-color:rgba(255,255,255,.22) !important;
+  --is-active-fg-color:var(--g-accent) !important;
+}
+
+/* ---------- glass surfaces inside the panels ---------- */
+#global-nav-bar form[role="search"] input{
+  background:rgba(255,255,255,.12) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.14), 0 8px 24px rgba(0,0,0,.22) !important;
+  border-radius:999px !important;
+}
+#global-nav-bar form[role="search"] input:focus{
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--g-accent), #fff 30%), 0 0 0 4px color-mix(in srgb, var(--g-accent) 28%, transparent) !important;
+}
+[data-testid="home-button"]{
+  background:rgba(255,255,255,.12) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.14) !important;
+}
+
+[data-encore-id="card"]{
+  border-radius:22px !important;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), background-color .25s ease, box-shadow .35s ease !important;
+}
+[data-encore-id="card"]:hover{
+  background:linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.06)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36), inset 0 0 0 1px rgba(255,255,255,.12), 0 18px 40px rgba(0,0,0,.32);
+  transform:translateY(-4px);
+}
+[data-encore-id="card"] img,
+[data-testid="card-image"] img{ border-radius:16px !important; }
+/* home shortcuts: glass tiles; the cover and its backing share the tile's rounded corner */
+#main-view div:has(> div > [data-testid="shortcut-background"]){
+  background:linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.10), 0 6px 18px rgba(0,0,0,.14);
+  transition:background .25s ease, box-shadow .3s ease, transform .35s cubic-bezier(.2,.8,.2,1) !important;
+}
+#main-view div:has(> div > [data-testid="shortcut-background"]):hover{
+  background:linear-gradient(160deg, rgba(255,255,255,.26), rgba(255,255,255,.09)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.40), inset 0 0 0 1px rgba(255,255,255,.16), 0 14px 32px rgba(0,0,0,.26);
+  transform:translateY(-2px);
+}
+#main-view div:has(> [data-testid="shortcut-image"]){ background:transparent !important; border-radius:14px 0 0 14px; overflow:hidden; }
+#main-view [data-testid="shortcut-image"]{ border-radius:14px 0 0 14px !important; }
+
+[data-testid="tracklist-row"]{ border-radius:14px; }
+[data-testid="tracklist-row"]:hover{ background:rgba(255,255,255,.10) !important; }
+[data-testid="tracklist-row"][aria-selected="true"]{ background:color-mix(in srgb, var(--g-accent) 26%, transparent) !important; }
+[data-testid="tracklist-row"] img{ border-radius:8px !important; }
+
+[role="grid"][aria-label="Your Library"] [role="row"] > div{ border-radius:16px; }
+[role="grid"][aria-label="Your Library"] img{ border-radius:10px; }
+
+/* menus, tooltips and dialogs are small: real frosted glass */
+[data-tippy-root] > *,
+[role="menu"],
+[role="dialog"]{
+  background:rgba(30,32,54,.66) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.8);
+  backdrop-filter:blur(28px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.16) !important;
+  border-top-color:rgba(255,255,255,.32) !important;
+  border-radius:16px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 24px 60px rgba(0,0,0,.5) !important;
+}
+
+::selection{ background:color-mix(in srgb, var(--g-accent) 45%, transparent); color:#fff; }
+.os-scrollbar-handle{ background:rgba(255,255,255,.28) !important; border-radius:999px !important; }
+.os-scrollbar-handle:hover{ background:rgba(255,255,255,.45) !important; }
+
+/* ---------- the expanded Now Playing view: clear glass over the liquid ---------- */
+div:has(> [style*="--header-buttons-hover-bg"]){ background:linear-gradient(180deg, rgba(var(--g-deep), .06), rgba(var(--g-deep), .40)) !important; }
+[style*="--header-buttons-hover-bg"]{ --header-text-color:rgba(255,255,255,.88) !important; }
+[style*="--cinema-mode-bg-color-from"] [style*="--lyrics-color-background"]{
+  --lyrics-color-background:rgba(var(--g-deep), .46) !important;   /* a veil, so pale covers stay readable */
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:rgba(255,255,255,.84) !important;
+  --lyrics-color-inactive:rgba(255,255,255,.78) !important;
+  --lyrics-color-messaging:rgba(255,255,255,.72) !important;
+  text-shadow:0 1px 2px rgba(var(--g-deep), .35), 0 2px 24px rgba(var(--g-deep), .55);
+}
+/* the cover and the Canvas float in the glass with a bright rim */
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("],
+[style*="--cinema-mode-bg-color-from"] div:has(> video){
+  border-radius:24px !important;
+  box-shadow:0 0 0 1px var(--g-edge-top), 0 44px 90px -30px rgba(0,0,0,.65), 0 0 70px -20px rgba(var(--g-deep), .6) !important;
+}
+[style*="--cinema-mode-bg-color-from"] [style*="rotateX("] > *,
+[style*="--cinema-mode-bg-color-from"] div:has(> video) > video{ border-radius:24px !important; }
+[style*="--cinema-mode-bg-color-from"] div:has(> video){ background:rgba(var(--g-deep), .5) !important; }
+/* the Lyrics preview card in the Now Playing panel: glass, tinted with the song's color */
+[data-testid="lyrics-npv-section"]{
+  --lyrics-color-background:color-mix(in srgb, var(--g-accent) 20%, rgba(34,36,58,.74)) !important;
+  --lyrics-color-active:#fff !important;
+  --lyrics-color-passed:rgba(255,255,255,.86) !important;
+  --lyrics-color-inactive:rgba(255,255,255,.72) !important;
+  box-shadow:inset 0 1px 0 var(--g-edge-top), inset 0 0 0 1px var(--g-edge);
+}
+
+/* ---------- calm ---------- */
+html.cf-calm body::before,
+html.cf-calm body::after{ animation:none !important; }
+html.cf-calm [data-encore-id="card"]:hover,
+html.cf-calm #main-view div:has(> div > [data-testid="shortcut-background"]):hover{ transform:none; }
+@media (prefers-reduced-motion: reduce){
+  body::before, body::after{ animation:none !important; }
+}
+
+/* window buttons (lofi.js swaps Spotify's for these): clear glass */
+#cf-winctl{ --cf-winctl-fg:#fff; --cf-winctl-hover:rgba(255,255,255,.18); --cf-winctl-press:rgba(255,255,255,.10); }
+#cf-winctl button:not(.cf-wc-close):hover{ box-shadow:inset 0 1px 0 rgba(255,255,255,.28); }

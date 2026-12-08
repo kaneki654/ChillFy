@@ -1,0 +1,356 @@
+/* =====================================================================
+   ChillFy — base styles (always on, whatever theme is picked)
+   Every look lives in theme/themes/<id>.css. diskpatch.py inlines each as
+   <style data-cf-theme="<id>" media="not all">, and lofi.js switches exactly
+   one on. Pick one from the palette button in the top bar, or Ctrl+Alt+T.
+   ===================================================================== */
+
+/* body is its own stacking context so a theme's scene can sit at z-index -1,
+   under the whole app and under Spotify's dialogs (they render beside #main
+   in .ReactModalPortal). Never give #main a z-index: it would cover them. */
+body{ isolation:isolate; }
+
+/* themes set these; the toast and the Theme Studio follow them */
+:root{
+  --cf-accent:#B3A6FF;
+  --cf-accent-ink:#120f1e;
+}
+
+/* lofi's clock pill belongs to the lofi theme only */
+html:not([data-cf-theme="lofi"]) #chillfy-clock{ display:none !important; }
+
+/* ---------- toast ---------- */
+#chillfy-toast{
+  position:fixed; left:50%; bottom:110px; z-index:2147483000;
+  transform:translateX(-50%) translateY(10px);
+  pointer-events:none; opacity:0;
+  font:600 13px/1 "Segoe UI Variable Text","Segoe UI",sans-serif;
+  color:var(--cf-accent-ink); background:var(--cf-accent);
+  padding:10px 16px; border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  transition:opacity .25s ease, transform .25s ease;
+}
+#chillfy-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- theme switch: a circle of the new theme grows from the click ---------- */
+html.cf-vt::view-transition-old(root),
+html.cf-vt::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
+html.cf-vt::view-transition-new(root){
+  animation:cf-reveal .8s cubic-bezier(.7,0,.25,1) both;
+}
+@keyframes cf-reveal{
+  from{ clip-path:circle(0 at var(--cf-vt-x,50%) var(--cf-vt-y,50%)); }
+  to  { clip-path:circle(var(--cf-vt-r,150vmax) at var(--cf-vt-x,50%) var(--cf-vt-y,50%)); }
+}
+
+/* ---------- Themes button in the top bar ---------- */
+#cf-themes-btn{ position:relative; }
+#cf-themes-btn svg{ width:16px; height:16px; fill:currentColor; }
+#cf-themes-btn[aria-expanded="true"]{ color:var(--cf-accent) !important; }
+#cf-themes-btn::after{
+  content:attr(data-tip);
+  position:absolute; top:calc(100% + 8px); left:50%;
+  transform:translateX(-50%) translateY(-4px);
+  padding:6px 8px; border-radius:4px;
+  font:400 14px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif; white-space:nowrap;
+  color:#fff; background:#282828; box-shadow:0 4px 12px rgba(0,0,0,.4);
+  opacity:0; pointer-events:none; transition:opacity .12s ease .35s, transform .12s ease .35s;
+  z-index:30;
+}
+#cf-themes-btn:hover::after{ opacity:1; transform:translateX(-50%) translateY(0); }
+#cf-themes-btn[aria-expanded="true"]::after{ display:none; }
+
+/* ---------- window buttons ----------
+   Spotify's own minimize/maximize/close sit on a fixed half-black strip that only blends into
+   the stock black top bar. Every theme but Spotify swaps them for these (lofi.js; Theme Studio
+   can turn it off), painted with --cf-winctl-fg / --cf-winctl-hover / --cf-winctl-press, which a
+   theme may set on #cf-winctl. */
+#cf-winctl{
+  position:fixed; top:0; right:0; z-index:2147482000;
+  display:flex; height:var(--cf-winctl-h, 64px);
+  color:var(--cf-winctl-fg, rgba(255,255,255,.92));
+  app-region:no-drag; -webkit-app-region:no-drag;
+}
+#cf-winctl button{
+  all:unset; box-sizing:border-box;
+  width:45px; height:100%;
+  padding-top:var(--cf-winctl-shift, 0px);   /* full-height hit area, icon centred on the bar's content */
+  display:grid; place-items:center;
+  color:inherit; cursor:default;
+  transition:background-color .12s ease, color .12s ease;
+}
+#cf-winctl.cf-wc-inactive button:not(:hover) svg{ opacity:.5; }   /* like Windows: dim icons when unfocused */
+#cf-winctl button:hover{ background-color:var(--cf-winctl-hover, rgba(255,255,255,.10)); }
+#cf-winctl button:active{ background-color:var(--cf-winctl-press, rgba(255,255,255,.06)); }
+#cf-winctl button.cf-wc-close:hover{ background-color:#c42b1c; color:#fff; }
+#cf-winctl button.cf-wc-close:active{ background-color:#b02a1c; color:rgba(255,255,255,.85); }
+#cf-winctl button:focus-visible{ outline:2px solid var(--cf-accent); outline-offset:-3px; }
+#cf-winctl svg{ width:10px; height:10px; overflow:visible; shape-rendering:geometricPrecision; transition:opacity .15s ease; }
+#cf-winctl .cf-restore-ico,
+#cf-winctl[data-max="true"] .cf-max-ico{ display:none; }
+#cf-winctl[data-max="true"] .cf-restore-ico{ display:block; }
+#cf-winctl[hidden], html.fullscreen #cf-winctl{ display:none; }   /* [hidden]: Spotify's cinema view owns the corner */
+
+/* ---------- liquid backdrop ----------
+   lofi.js draws the current cover swirling like ink into this canvas for themes with liquid: true
+   (Glossy). It sits under everything and fades in once html.cf-liquid is set. */
+#cf-liquid{
+  position:fixed; inset:0; width:100%; height:100%; z-index:-1;
+  pointer-events:none; opacity:0; transition:opacity 1.2s ease;
+}
+html.cf-liquid #cf-liquid{ opacity:1; }
+
+/* ---------- the expanded Now Playing view (every theme but Spotify's own) ----------
+   Spotify repaints this view from the cover's colors, often a flat gray, with a full palette written
+   inline on two elements: the header row [style*="--header-buttons-hover-bg"] and the stage
+   [style*="--cinema-mode-bg-color-from"], whose first child paints the backdrop. Each theme re-asserts
+   its tokens on both and paints its backdrop on the view itself, div:has(> [style*="--header-buttons-hover-bg"]):
+   the stage scrolls away with the lyrics, the view stays put. Shared here: */
+html[data-cf-theme]:not([data-cf-theme="spotify"]) div:has(> [style*="--header-buttons-hover-bg"]){ overflow:hidden; }
+html[data-cf-theme]:not([data-cf-theme="spotify"]) div:has(> [style*="--header-buttons-hover-bg"]) > [data-overlayscrollbars],
+html[data-cf-theme]:not([data-cf-theme="spotify"]) [style*="--cinema-mode-bg-color-from"] > :first-child{ background:none !important; }
+/* the cards' 72px peek along the bottom edge read as a stray bar under a floating or see-through
+   player; "About the artist" and the rest are still one scroll away */
+html[data-cf-theme]:not([data-cf-theme="spotify"]) [data-overlayscrollbars-viewport] > div > [style*="translateY(-72px)"]{ transform:none !important; }
+/* Spotify leaves the right panel in place under the view, hidden only by the old opaque stage */
+html[data-cf-theme]:not([data-cf-theme="spotify"]) div:has(> div > [style*="--header-buttons-hover-bg"]) > div:has(> .LayoutResizer__inline-start){ visibility:hidden; }
+/* at 58vh the vertical Canvas was a narrow strip in a wide window */
+html[data-cf-theme]:not([data-cf-theme="spotify"]) [style*="--cinema-mode-bg-color-from"] div:has(> video){ --cinema-canvas-height:min(72vh, 100vh - 300px) !important; }
+
+/* ---------- Theme Studio (the gallery) ---------- */
+#cf-studio{
+  --st-bg:rgba(18,18,22,.86);
+  --st-line:rgba(255,255,255,.08);
+  --st-text:#f2f2f5;
+  --st-sub:#a1a1aa;
+  position:fixed; top:72px; right:12px; bottom:100px; z-index:2147482000;
+  width:404px; display:flex; flex-direction:column;
+  color:var(--st-text);
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  background:var(--st-bg);
+  -webkit-backdrop-filter:blur(28px) saturate(1.5); backdrop-filter:blur(28px) saturate(1.5);
+  border:1px solid var(--st-line); border-radius:20px;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  opacity:0; visibility:hidden; transform:translateX(18px) scale(.985);
+  transform-origin:top right;
+  transition:opacity .22s ease, transform .3s cubic-bezier(.2,.9,.2,1), visibility 0s linear .3s;
+}
+#cf-studio.open{
+  opacity:1; visibility:visible; transform:none;
+  transition:opacity .22s ease, transform .3s cubic-bezier(.2,.9,.2,1), visibility 0s;
+}
+#cf-studio *{ box-sizing:border-box; }
+.cf-st-head{
+  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  padding:18px 18px 12px;
+}
+.cf-st-title{ font:700 22px/1.1 "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:-.01em; }
+.cf-st-sub{ margin-top:4px; font-size:12px; color:var(--st-sub); }
+.cf-st-x{
+  flex:none; width:32px; height:32px; border-radius:50%; border:0; cursor:pointer;
+  display:grid; place-items:center; color:var(--st-sub); background:rgba(255,255,255,.06);
+  transition:background .15s, color .15s, transform .15s;
+}
+.cf-st-x:hover{ color:#fff; background:rgba(255,255,255,.12); transform:rotate(90deg); }
+.cf-st-x svg{ width:14px; height:14px; fill:currentColor; }
+.cf-st-scroll{ flex:1; overflow-y:auto; padding:2px 18px 18px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.18) transparent; }
+.cf-st-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cf-st-h{ margin:20px 2px 8px; font:700 11px/1 "Segoe UI Variable Text","Segoe UI",sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--st-sub); }
+
+.cf-card{
+  position:relative; display:flex; flex-direction:column; gap:8px;
+  padding:8px; border-radius:16px; cursor:pointer; text-align:left;
+  color:inherit; font:inherit; border:1px solid transparent;
+  background:rgba(255,255,255,.04);
+  transition:transform .2s cubic-bezier(.2,.9,.2,1), background .2s, border-color .2s, box-shadow .2s;
+}
+.cf-card:hover{ transform:translateY(-3px); background:rgba(255,255,255,.075); box-shadow:0 12px 30px rgba(0,0,0,.35); }
+.cf-card:active{ transform:translateY(-1px) scale(.985); }
+.cf-card:focus-visible{ outline:2px solid var(--c-accent); outline-offset:2px; }
+.cf-card[aria-pressed="true"]{
+  border-color:color-mix(in srgb, var(--c-accent) 70%, transparent);
+  background:color-mix(in srgb, var(--c-accent) 10%, rgba(255,255,255,.04));
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--c-accent) 35%, transparent), 0 14px 34px color-mix(in srgb, var(--c-accent) 18%, transparent);
+}
+.cf-card-meta{ display:flex; flex-direction:column; gap:2px; padding:0 4px; }
+.cf-card-name{ font:700 13.5px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif; }
+.cf-card-tag{ font-size:11px; line-height:1.3; color:var(--st-sub); }
+.cf-card-tags{ display:flex; flex-wrap:wrap; gap:4px; padding:0 4px 2px; }
+.cf-card-tags em{
+  font-style:normal; font-size:9.5px; font-weight:600; letter-spacing:.02em;
+  padding:3px 6px; border-radius:999px; color:var(--st-sub); background:rgba(255,255,255,.06);
+}
+.cf-card-check{
+  position:absolute; top:14px; right:14px; z-index:3;
+  width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+  background:var(--c-accent); color:var(--c-ink,#000);
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+  opacity:0; transform:scale(.4); transition:opacity .2s, transform .3s cubic-bezier(.2,1.6,.4,1);
+}
+.cf-card-check svg{ width:12px; height:12px; fill:currentColor; }
+.cf-card[aria-pressed="true"] .cf-card-check{ opacity:1; transform:none; }
+
+/* options */
+.cf-opt{
+  display:flex; align-items:center; gap:12px; padding:11px 12px; margin-bottom:6px;
+  border-radius:12px; background:rgba(255,255,255,.04); cursor:pointer;
+  transition:background .15s, opacity .2s;
+}
+.cf-opt:hover{ background:rgba(255,255,255,.07); }
+.cf-opt input{ position:absolute; opacity:0; pointer-events:none; }
+.cf-opt-txt{ flex:1; display:flex; flex-direction:column; gap:2px; }
+.cf-opt-name{ font-size:13px; font-weight:600; }
+.cf-opt-desc{ font-size:11px; color:var(--st-sub); }
+.cf-switch{
+  flex:none; position:relative; width:38px; height:22px; border-radius:999px;
+  background:rgba(255,255,255,.16); transition:background .2s;
+}
+.cf-switch::after{
+  content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%;
+  background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.35); transition:transform .25s cubic-bezier(.2,1.4,.4,1);
+}
+.cf-opt input:checked + .cf-switch{ background:var(--cf-accent); }
+.cf-opt input:checked + .cf-switch::after{ transform:translateX(16px); }
+.cf-opt input:focus-visible + .cf-switch{ outline:2px solid var(--cf-accent); outline-offset:2px; }
+.cf-opt.off{ opacity:.45; cursor:default; }
+.cf-opt.off .cf-opt-desc::after{ content:" · not used by this theme"; }
+
+.cf-st-foot{
+  padding:12px 18px 14px; border-top:1px solid var(--st-line);
+  font-size:11.5px; color:var(--st-sub); display:flex; align-items:center; gap:4px;
+}
+.cf-st-foot kbd{
+  font:600 10.5px/1 "Segoe UI Variable Text","Segoe UI",sans-serif; color:var(--st-text);
+  padding:4px 6px; border-radius:5px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1);
+  border-bottom-width:2px;
+}
+
+/* ---------- mini previews (one tiny app per theme) ---------- */
+.cf-prev{
+  --p-gap:3px; --p-r:5px; --p-line:rgba(255,255,255,.08);
+  display:block; position:relative; aspect-ratio:16/10; border-radius:10px; overflow:hidden;
+  background:var(--p-bg); isolation:isolate; pointer-events:none;
+}
+.cf-prev i, .cf-prev b{ display:block; font-style:normal; }
+.cf-prev .p-fx{ position:absolute; inset:0; z-index:0; }
+.cf-prev .p-app{
+  position:absolute; inset:0; z-index:1; display:grid; gap:var(--p-gap); padding:var(--p-gap);
+  grid-template:
+    "nav  nav  nav"   9%
+    "side main right" 1fr
+    "bar  bar  bar"   13% / 22% 1fr 19%;
+}
+.cf-prev .p-nav{ grid-area:nav; display:flex; align-items:center; justify-content:center; }
+.cf-prev .p-nav b{ width:38%; height:62%; border-radius:999px; background:var(--p-panel2); }
+.cf-prev .p-side, .cf-prev .p-main, .cf-prev .p-right{ background:var(--p-panel); border-radius:var(--p-r); overflow:hidden; }
+.cf-prev .p-side{ grid-area:side; padding:9% 10%; display:flex; flex-direction:column; gap:9%; }
+.cf-prev .p-side b{ height:9%; min-height:4px; border-radius:2px; background:var(--p-panel2); }
+.cf-prev .p-side b:first-child{ width:60%; background:var(--p-sub); opacity:.55; }
+.cf-prev .p-main{ grid-area:main; padding:6%; display:flex; flex-direction:column; gap:7%; }
+.cf-prev .p-hero{ height:30%; border-radius:calc(var(--p-r) - 1px); background:linear-gradient(120deg, var(--p-accent), var(--p-accent2, var(--p-panel2))); opacity:.85; }
+.cf-prev .p-tiles{ display:flex; gap:6%; height:26%; }
+.cf-prev .p-tiles b{ flex:1; border-radius:3px; background:var(--p-panel2); }
+.cf-prev .p-lines{ display:flex; flex-direction:column; gap:10%; flex:1; }
+.cf-prev .p-lines b{ height:3px; border-radius:2px; background:var(--p-panel2); }
+.cf-prev .p-lines b:nth-child(2){ width:80%; } .cf-prev .p-lines b:nth-child(3){ width:60%; }
+.cf-prev .p-right{ grid-area:right; display:grid; place-items:center; }
+.cf-prev .p-disc{ width:62%; aspect-ratio:1; border-radius:var(--p-r); background:var(--p-panel2); }
+.cf-prev .p-bar{
+  grid-area:bar; display:flex; align-items:center; gap:6%; padding:0 5%;
+  background:var(--p-barbg, transparent); border-radius:var(--p-r);
+}
+.cf-prev .p-art{ width:7%; aspect-ratio:1; border-radius:2px; background:var(--p-panel2); }
+.cf-prev .p-btn{ width:6%; aspect-ratio:1; border-radius:50%; background:var(--p-accent); box-shadow:0 0 8px var(--p-glow, transparent); }
+.cf-prev .p-prog{ flex:1; height:3px; border-radius:2px; background:linear-gradient(90deg, var(--p-accent) 0 42%, var(--p-panel2) 42%); }
+
+/* layouts */
+.cf-prev.v-dock .p-app{ --p-gap:5px; grid-template:"nav nav nav" 10% "side main right" 1fr "bar bar bar" 14% / 21% 1fr 19%; }
+.cf-prev.v-dock .p-nav b{ width:46%; height:78%; }
+.cf-prev.v-dock .p-bar{ justify-self:center; width:64%; border-radius:999px; }
+.cf-prev.v-toolbar .p-app{ grid-template:"nav nav nav" 8% "side bar bar" 13% "side main right" 1fr / 24% 1fr 19%; }
+.cf-prev.v-toolbar .p-bar{ justify-content:center; }
+.cf-prev.v-toolbar .p-prog{ flex:none; width:40%; height:68%; border-radius:3px; background:var(--p-panel2); box-shadow:inset 0 -2px 0 var(--p-accent); }
+.cf-prev.v-cockpit .p-app{ grid-template:"nav nav nav" 9% "bar bar bar" 13% "side main right" 1fr / 22% 1fr 19%; }
+.cf-prev.v-tiled .p-app{ --p-gap:0px; padding:0; grid-template:"nav nav nav" 9% "side main right" 1fr "bar bar bar" 10% / 22% 1fr 19%; }
+.cf-prev.v-tiled .p-side, .cf-prev.v-tiled .p-main, .cf-prev.v-tiled .p-right, .cf-prev.v-tiled .p-bar{ border:1px solid var(--p-line); border-radius:0; }
+.cf-prev.v-turntable .p-app{ grid-template:"nav nav nav" 9% "side main right" 1fr "bar bar bar" 13% / 20% 1fr 30%; }
+.cf-prev.v-turntable .p-disc{
+  width:76%; border-radius:50%;
+  background:radial-gradient(circle, var(--p-accent) 0 15%, #111 16% 18%, transparent 19%),
+             repeating-radial-gradient(circle, #1a1a1a 0 2px, #232323 2px 3px);
+  box-shadow:0 4px 10px rgba(0,0,0,.5);
+}
+.cf-prev.v-editorial .p-app{ --p-gap:0px; padding:0; grid-template:"nav nav nav" 9% "side main right" 1fr "bar bar bar" 11% / 21% 1fr 0; }
+.cf-prev.v-editorial .p-side{ border-right:1px solid var(--p-line); border-radius:0; }
+.cf-prev.v-editorial .p-main{ border-radius:0; padding:6% 16%; }
+.cf-prev.v-editorial .p-nav, .cf-prev.v-editorial .p-bar{ border-bottom:1px solid var(--p-line); border-radius:0; }
+.cf-prev.v-editorial .p-bar{ border-bottom:0; border-top:1px solid var(--p-line); }
+
+/* scenes */
+.cf-prev.fx-lofi .p-fx{
+  background:
+    radial-gradient(1px 1px at 20% 20%, #fff, transparent 60%), radial-gradient(1px 1px at 70% 12%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 45% 30%, #fffc, transparent 60%), radial-gradient(1px 1px at 85% 35%, #fffa, transparent 60%),
+    radial-gradient(120% 70% at 90% -10%, rgba(255,138,91,.35), transparent 60%),
+    linear-gradient(180deg, #2a2147, #120f22 60%, #0b0914);
+}
+.cf-prev.fx-lofi .p-fx::after{
+  content:""; position:absolute; inset:-40% 0 0; opacity:.25;
+  background:repeating-linear-gradient(105deg, transparent 0 9px, rgba(200,210,255,.7) 9px 10px, transparent 10px 23px);
+}
+.cf-card:hover .cf-prev.fx-lofi .p-fx::after{ animation:cf-prev-rain .6s linear infinite; }
+@keyframes cf-prev-rain{ to{ transform:translate(-8px, 30px); } }
+.cf-prev.fx-glossy .p-fx{
+  background:
+    radial-gradient(45% 55% at 18% 25%, #ff7ae5, transparent 70%),
+    radial-gradient(50% 60% at 82% 30%, #6c8cff, transparent 70%),
+    radial-gradient(60% 60% at 50% 100%, #3ff2d5, transparent 70%),
+    #1a1033;
+  filter:saturate(1.2);
+}
+.cf-card:hover .cf-prev.fx-glossy .p-fx{ animation:cf-prev-blob 3s ease-in-out infinite alternate; }
+@keyframes cf-prev-blob{ to{ filter:saturate(1.4) hue-rotate(40deg); transform:scale(1.15); } }
+.cf-prev.fx-glossy .p-side, .cf-prev.fx-glossy .p-main, .cf-prev.fx-glossy .p-right, .cf-prev.fx-glossy .p-bar{
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+}
+.cf-prev.fx-apple .p-fx{ background:linear-gradient(180deg, #2c2c2e, #1c1c1e); }
+.cf-prev.fx-apple .p-side{ background:rgba(58,58,60,.72); }
+.cf-prev.fx-neon .p-fx{
+  background:
+    radial-gradient(circle at 50% 62%, #ffe14d 0 9%, #ff2bd6 15%, transparent 16%),
+    linear-gradient(180deg, transparent 62%, #12001c 62%),
+    linear-gradient(180deg, #2a0045, #ff2bd6 75%);
+}
+.cf-prev.fx-neon .p-fx::after{
+  content:""; position:absolute; left:-50%; right:-50%; bottom:0; height:42%;
+  background:
+    linear-gradient(90deg, rgba(0,240,255,.8) 1px, transparent 1px) 0 0/14px 100%,
+    linear-gradient(0deg, rgba(0,240,255,.8) 1px, transparent 1px) 0 0/100% 7px;
+  transform:perspective(60px) rotateX(55deg); transform-origin:bottom;
+}
+.cf-card:hover .cf-prev.fx-neon .p-fx::after{ animation:cf-prev-grid .5s linear infinite; }
+@keyframes cf-prev-grid{ to{ background-position:0 0, 0 7px; } }
+.cf-prev.fx-neon .p-side, .cf-prev.fx-neon .p-main, .cf-prev.fx-neon .p-right, .cf-prev.fx-neon .p-bar{
+  border:1px solid rgba(255,43,214,.7); box-shadow:0 0 6px rgba(255,43,214,.6), inset 0 0 6px rgba(0,240,255,.25);
+}
+.cf-prev.fx-terminal .p-fx{ background:#020a04; }
+.cf-prev.fx-terminal::after{
+  content:""; position:absolute; inset:0; z-index:4;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+}
+.cf-prev.fx-terminal .p-hero{ background:repeating-linear-gradient(90deg, #4dff88 0 5px, transparent 5px 7px); opacity:.6; }
+.cf-card:hover .cf-prev.fx-terminal{ animation:cf-prev-flicker .15s steps(2) 3; }
+@keyframes cf-prev-flicker{ 50%{ filter:brightness(1.5); } }
+.cf-prev.fx-vinyl .p-fx{
+  background:repeating-linear-gradient(92deg, rgba(0,0,0,.18) 0 2px, transparent 2px 7px), linear-gradient(160deg, #3a2414, #1b120c);
+}
+.cf-card:hover .cf-prev.fx-vinyl .p-disc{ animation:cf-prev-spin 1.6s linear infinite; }
+@keyframes cf-prev-spin{ to{ transform:rotate(360deg); } }
+.cf-prev.fx-paper .p-fx{ background:#f6f3ee; }
+.cf-prev.fx-paper .p-hero{ background:#1d1b18; opacity:.9; }
+
+@media (prefers-reduced-motion: reduce){
+  #cf-studio, .cf-card, .cf-card-check{ transition:none !important; }
+  .cf-prev *, .cf-prev{ animation:none !important; }
+}
