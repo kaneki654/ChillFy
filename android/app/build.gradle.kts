@@ -31,7 +31,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 strips Compose's debug hooks and unused code, which is what makes the release build smooth
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // signed with this PC's debug key until a release key is set up, so it installs anywhere
             signingConfig = signingConfigs.getByName("debug")
         }

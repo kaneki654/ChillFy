@@ -15,9 +15,9 @@ Not affiliated with Spotify, Deezer or YouTube.
 
 ## Install
 
-Build it (below), then install the APK that matches your phone. Nearly every current phone wants
-`app-arm64-v8a-debug.apk`; older 32-bit phones take `app-armeabi-v7a-debug.apk`, and the Android
-emulator takes `app-x86_64-debug.apk`. Allow installs from unknown sources when Android asks.
+Download the APK from the [Releases page](https://github.com/kaneki654/ChillFy/releases) (the
+`android-v…` release) and open it on your phone, allowing installs from unknown sources when Android
+asks. Nearly every current phone wants the `arm64-v8a` APK; older 32-bit phones take `armeabi-v7a`.
 
 ## Build
 
@@ -25,10 +25,12 @@ Needs JDK 21 and the Android SDK (compileSdk 36).
 
 ```
 cd android
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-The APKs land in `app/build/outputs/apk/debug/`.
+The APKs land in `app/build/outputs/apk/release/`, one per CPU type (`x86_64` is for the emulator).
+They're signed with the building PC's debug key, so a new version installs over an old one only
+when both were built on the same PC.
 
 ## How songs are found
 
