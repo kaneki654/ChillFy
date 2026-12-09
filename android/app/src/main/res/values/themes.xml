@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind Compose: Lofi's night sky, so launching never flashes white -->
+    <style name="Theme.ChillFy" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/chill_night</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="chill_night">#FF120F22</color>
+</resources>
