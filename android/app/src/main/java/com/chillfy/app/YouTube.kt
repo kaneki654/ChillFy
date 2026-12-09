@@ -18,8 +18,8 @@ import java.util.TimeZone
  * YouTube's own app API, called straight from the app: the song search YouTube Music uses, and the
  * player's audio addresses as Apple's visionOS app asks for them (no JavaScript puzzle, no sign-in).
  * Each answers in about a second, where yt-dlp spends ten or more just starting Python on a phone.
- * Whatever this can't handle (a bot check, a format it doesn't know) goes to yt-dlp instead, which
- * keeps up with YouTube through its updates.
+ * A bot check gets a few fresh visitor ids first; whatever this still can't handle goes to yt-dlp,
+ * which keeps up with YouTube through its updates.
  */
 class YouTubeApi(dir: File) {
     class Song(val videoId: String, val title: String, val artists: String, val album: String, val duration: Int)
@@ -68,9 +68,13 @@ class YouTubeApi(dir: File) {
     /** The song's audio: a direct address, with no signature or throttling puzzle left to solve. */
     fun audio(videoId: String): Audio {
         var o = player(videoId, savedVisitor() ?: freshVisitor())
-        if (botCheck(o)) {
-            Log.i(TAG, "bot check on $videoId, asking for a new visitor id")
+        // YouTube turns some visitor ids away as bots and lets the next new one straight through:
+        // a new id costs a second, where handing the song to yt-dlp costs twenty and meets the same check
+        var tries = 1
+        while (botCheck(o) && tries < BOT_TRIES) {
+            Log.i(TAG, "bot check on $videoId (try $tries), asking for a new visitor id")
             o = player(videoId, freshVisitor())
+            tries++
         }
         val ps = o.optJSONObject("playabilityStatus")
         val status = ps?.optString("status").orEmpty()
@@ -229,6 +233,8 @@ class YouTubeApi(dir: File) {
         private const val VISION_VERSION = "1.02"
         const val VISION_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
         private const val VISITOR_MAX_AGE = 14L * 24 * 60 * 60 * 1000
+        /** Player requests per song before a bot check counts as a refusal. */
+        private const val BOT_TRIES = 4
 
         /** The web app's version is its build date, which YouTube accepts for today's. */
         private fun musicVersion(): String =
